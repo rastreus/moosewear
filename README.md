@@ -134,7 +134,10 @@ gathered, as outfits change from morning to pajamas. The art and
 its inspirations are recorded as sidecars in `art/` through
 `wardrobe art record`; the line is a courtesy, never a dependency —
 when no entry in reach carries one, the hero is made from the
-outfit and the weather alone. It works on phones and in dark mode. Preview it locally with
+outfit and the weather alone. And when the weather changes the
+outfit mid-day, the hero is remade with it — the scene reimagined
+around the new outfit, titled with a roman numeral: *The Light
+Waits Anyway II*, *III*, and on. It works on phones and in dark mode. Preview it locally with
 `python3 scripts/build_site.py && python3 -m http.server -d _site`.
 Clone the repo and you have the whole pipeline: ledger, images,
 generator, workflow.

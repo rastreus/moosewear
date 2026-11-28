@@ -104,7 +104,27 @@ Layer checks run every four hours after the morning (11:27,
    idempotency key. An identical re-run is a no-op (`ALREADY
    RECORDED`); a different decision in an occupied slot is
    refused (`SLOT TAKEN`). Never work around either.
-6. Publish as the morning does, then report briefly: what the
+6. **On a change of dress (shed, restore, or swap — never
+   `none`), remix the hero.** The morning's hero is reimagined
+   for the new outfit:
+   - Ask what's next: `$W art next-remix --date <today>` prints
+     `{number, title, file}` (exit `3` = no hero recorded this
+     morning; skip the remix and say so in the report).
+   - Generate one square image from TWO references: the
+     original hero (`images/<date>-hero.webp`) and the check's
+     new fit photo (`images/<date>-<HHMM>.webp`). Reimagine
+     the hero's scene around the new outfit and the weather as
+     it now stands — the same world, evolved; not the wearer
+     pasted into the old scene, and not a copy of the morning's
+     composition. The wearer stays unmistakably himself, in
+     exactly the new worn outfit.
+   - Save it as the `file` from next-remix, record it with
+     `$W art record --date <today> --kind remix --number <n> --title "<title from next-remix>" --note "<what changed, in a sentence>"`,
+     and publish image + sidecar with the check's other files.
+   - If generation or recording fails, still publish and report
+     the check as usual, and say plainly the remix didn't
+     happen. A `none` check never makes a remix.
+7. Publish as the morning does, then report briefly: what the
    weather did and what changed, or that nothing needed to.
 
 Pajamas: compose a novel set, `$W check-night --temp <now>` then

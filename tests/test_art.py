@@ -136,6 +136,61 @@ def test_inspiration_is_none_when_no_entry_in_reach_has_a_line():
     assert art.find_inspiration(fetch, "2026-10-02", max_back=3) is None
 
 
+# ---------- remixes: the hero, reimagined for a changed outfit ----------
+
+def remix_meta(**over):
+    meta = {"date": "2026-10-02", "kind": "remix", "number": 2,
+            "file": "2026-10-02-hero-2.webp",
+            "title": "The Waiting Light II", "note": "The fog lifted.",
+            "inspiration": None}
+    meta.update(over)
+    return meta
+
+
+def test_roman_numerals_for_remix_titles():
+    assert art.roman(2) == "II"
+    assert art.roman(3) == "III"
+    assert art.roman(4) == "IV"
+    assert art.roman(9) == "IX"
+    assert art.roman(14) == "XIV"
+    assert art.roman(0) is None
+    assert art.roman(40) is None
+
+
+def test_stem_for_a_remix():
+    assert art.stem_for("2026-10-02", "remix", number=2) == "2026-10-02-hero-2"
+    assert art.stem_for("2026-10-02", "remix", number=1) is None
+    assert art.stem_for("2026-10-02", "remix") is None
+
+
+def test_next_remix_needs_a_hero_and_counts_versions(tmp_path):
+    assert art.next_remix(tmp_path, "2026-10-02") is None
+    art.record_art(tmp_path, hero_meta())
+    assert art.next_remix(tmp_path, "2026-10-02") == {
+        "number": 2, "title": "The Waiting Light II",
+        "file": "2026-10-02-hero-2.webp"}
+    art.record_art(tmp_path, remix_meta())
+    assert art.next_remix(tmp_path, "2026-10-02")["number"] == 3
+    assert art.next_remix(tmp_path, "2026-10-02")["title"] == \
+        "The Waiting Light III"
+
+
+def test_a_remix_must_answer_a_hero_in_sequence_with_its_title(tmp_path):
+    with pytest.raises(ValueError):
+        art.record_art(tmp_path, remix_meta())  # no hero yet
+    art.record_art(tmp_path, hero_meta())
+    with pytest.raises(ValueError):
+        art.record_art(tmp_path, remix_meta(number=3,
+                                            file="2026-10-02-hero-3.webp",
+                                            title="The Waiting Light III"))
+    with pytest.raises(ValueError):
+        art.record_art(tmp_path, remix_meta(title="A Free-Chosen Title"))
+    assert art.record_art(tmp_path, remix_meta()) == "recorded"
+    assert art.record_art(tmp_path, remix_meta()) == "unchanged"
+    with pytest.raises(art.ArtConflict):
+        art.record_art(tmp_path, remix_meta(note="Rewritten history."))
+
+
 # ---------- the CLI ----------
 
 @pytest.fixture()
@@ -187,6 +242,28 @@ def test_cli_refuses_partial_inspiration(art_dirs):
                      "--date", "2026-10-02", "--kind", "hero",
                      "--title", "Half-inspired",
                      "--inspired-line", LINE]) == 3
+
+
+def test_cli_next_remix_and_recording_a_remix(art_dirs, capsys):
+    art_dir, images = art_dirs
+    assert cli.main(["art", "next-remix", "--art-dir", str(art_dir),
+                     "--date", "2026-10-02"]) == 3
+    assert record_hero(art_dir, images) == 0
+    capsys.readouterr()
+    assert cli.main(["art", "next-remix", "--art-dir", str(art_dir),
+                     "--date", "2026-10-02"]) == 0
+    nxt = json.loads(capsys.readouterr().out)
+    assert nxt == {"number": 2, "title": "The Waiting Light II",
+                   "file": "2026-10-02-hero-2.webp"}
+    (images / "2026-10-02-hero-2.webp").write_bytes(b"RIFF")
+    assert cli.main(["art", "record", "--art-dir", str(art_dir),
+                     "--images-dir", str(images),
+                     "--date", "2026-10-02", "--kind", "remix",
+                     "--number", "2", "--title", nxt["title"],
+                     "--note", "The fog lifted."]) == 0
+    metas, problems = art.load_art(art_dir)
+    assert problems == []
+    assert [m["kind"] for m in metas] == ["hero", "remix"]
 
 
 def test_cli_norm_line_prints_json_and_exits_3_when_none(

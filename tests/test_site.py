@@ -233,6 +233,67 @@ def test_fits_json_carries_the_art(built_with_art):
     assert "has_image" not in by_date["2026-10-02"]["hero"]
 
 
+@pytest.fixture()
+def built_with_remix(tmp_path):
+    db = tmp_path / "wardrobe.db"
+    images = tmp_path / "images"
+    images.mkdir()
+    artdir = tmp_path / "art"
+    artdir.mkdir()
+    with store.connect(db) as conn:
+        store.add_outfit(conn, entry("2026-10-02", "Dense fog"))
+    for name in ("2026-10-02.webp", "2026-10-02-hero.webp",
+                 "2026-10-02-hero-2.webp"):
+        (images / name).write_bytes(b"RIFF")
+    (artdir / "2026-10-02-hero.json").write_text(json.dumps({
+        "date": "2026-10-02", "kind": "hero",
+        "file": "2026-10-02-hero.webp", "title": "The Waiting Light",
+        "note": "Morning fog.",
+        "inspiration": {"source_date": "2026-10-01", "line": NORM_LINE,
+                        "url": "https://example.com/pages/2026-10-01.html"},
+    }), encoding="utf-8")
+    (artdir / "2026-10-02-hero-2.json").write_text(json.dumps({
+        "date": "2026-10-02", "kind": "remix", "number": 2,
+        "file": "2026-10-02-hero-2.webp", "title": "The Waiting Light II",
+        "note": "The fog lifted; the light stopped waiting.",
+        "inspiration": None,
+    }), encoding="utf-8")
+    out = tmp_path / "_site"
+    site.build(db, out, images=images, art_dir=artdir)
+    return out
+
+
+def test_the_hero_section_features_the_latest_remix(built_with_remix):
+    page = (built_with_remix / "day" / "2026-10-02.html").read_text(
+        encoding="utf-8")
+    hero_at = page.index("Today’s hero")
+    gallery_at = page.index("The day in pictures")
+    featured = page[hero_at:gallery_at]
+    assert "2026-10-02-hero-2.webp" in featured
+    assert "The Waiting Light II" in featured
+    assert "remix of the morning’s hero" in featured
+    assert NORM_LINE in featured  # the original's line is still credited
+
+
+def test_the_gallery_keeps_every_hero_version(built_with_remix):
+    page = (built_with_remix / "day" / "2026-10-02.html").read_text(
+        encoding="utf-8")
+    gallery = page[page.index("The day in pictures"):]
+    assert "2026-10-02-hero.webp" in gallery
+    assert "2026-10-02-hero-2.webp" in gallery
+    assert gallery.index("2026-10-02-hero.webp") < \
+        gallery.index("2026-10-02-hero-2.webp")
+
+
+def test_fits_json_carries_the_remixes(built_with_remix):
+    data = json.loads((built_with_remix / "fits.json").read_text(
+        encoding="utf-8"))
+    (fit,) = data
+    assert fit["hero"]["title"] == "The Waiting Light"
+    assert [r["title"] for r in fit["remixes"]] == ["The Waiting Light II"]
+    assert "has_image" not in fit["remixes"][0]
+
+
 def test_a_malformed_sidecar_never_breaks_the_build(tmp_path):
     db = tmp_path / "wardrobe.db"
     images = tmp_path / "images"

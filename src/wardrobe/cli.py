@@ -18,10 +18,11 @@
     wardrobe anchor dress-prompt --outfit "..." [--context "..."] \
         [--anchor-dir PATH]
     wardrobe art record --date 2026-01-01 --kind hero --title "..." \
-        [--note "..."] [--time 14:05] \
+        [--note "..."] [--time 14:05] [--number 2] \
         [--inspired-date 2025-12-31 --inspired-line "..." \
          --inspired-url "https://..."]
     wardrobe art list
+    wardrobe art next-remix --date 2026-01-01
     wardrobe art norm-line --date 2026-01-01 [--max-back 7]
 
 A day's art — its hero portrait and any later artworks — is kept as
@@ -428,10 +429,11 @@ def _art_dirs(args):
 
 def cmd_art_record(args):
     art_dir, images_dir = _art_dirs(args)
-    stem = art.stem_for(args.date, args.kind, args.time)
+    stem = art.stem_for(args.date, args.kind, args.time, args.number)
     if stem is None:
-        print("BAD ART: --date/--kind/--time do not name an artwork "
-              "(art pieces need --time HH:MM).")
+        print("BAD ART: --date/--kind/--time/--number do not name an "
+              "artwork (art pieces need --time HH:MM; remixes need "
+              "--number 2, 3, ...).")
         return 3
     inspiration = None
     given = (args.inspired_date, args.inspired_line, args.inspired_url)
@@ -448,6 +450,8 @@ def cmd_art_record(args):
             "note": args.note or "", "inspiration": inspiration}
     if args.time:
         meta["time"] = args.time
+    if args.number is not None:
+        meta["number"] = args.number
     if not (images_dir / meta["file"]).is_file():
         print(f"NO IMAGE: {meta['file']} is not in {images_dir}; "
               "art is recorded only for an image that exists.")
@@ -477,6 +481,17 @@ def cmd_art_list(args):
         insp = m.get("inspiration")
         suffix = (f"  (after Norm, {insp['source_date']})" if insp else "")
         print(f"{m['date']}  {m['kind']:<4}  {m['file']}  {m['title']}{suffix}")
+    return 0
+
+
+def cmd_art_next_remix(args):
+    art_dir, _ = _art_dirs(args)
+    nxt = art.next_remix(art_dir, args.date)
+    if nxt is None:
+        print(f"NO HERO recorded for {args.date}; a remix answers "
+              "the day's hero, so there is nothing to remix yet.")
+        return 3
+    print(json.dumps(nxt, indent=2))
     return 0
 
 
@@ -609,6 +624,9 @@ def main(argv=None):
     p_ar.add_argument("--time", default=None,
                       help="HH:MM the piece was made (required for "
                            "kind=art; the hero is the day's one piece)")
+    p_ar.add_argument("--number", type=int, default=None,
+                      help="the remix number (required for kind=remix: "
+                           "2, 3, ...; see art next-remix)")
     p_ar.add_argument("--title", required=True)
     p_ar.add_argument("--note", default=None)
     p_ar.add_argument("--inspired-date", default=None)
@@ -619,6 +637,11 @@ def main(argv=None):
     p_al = art_sub.add_parser("list")
     art_common(p_al)
     p_al.set_defaults(fn=cmd_art_list)
+
+    p_ax = art_sub.add_parser("next-remix")
+    art_common(p_ax)
+    p_ax.add_argument("--date", required=True)
+    p_ax.set_defaults(fn=cmd_art_next_remix)
 
     p_an = art_sub.add_parser("norm-line")
     art_common(p_an)

@@ -7,6 +7,13 @@ Every fit day may carry art alongside its photos:
          entry for the previous calendar day (see find_inspiration).
          File: images/<date>-hero.webp — one per date, like the
          outfit itself.
+  remix  when the weather changes the outfit mid-day, the hero is
+         remade: not the wearer swapped into the same scene, but
+         the scene itself reimagined around the new outfit, from
+         the original hero as its reference. File:
+         images/<date>-hero-<n>.webp, titled as the hero's title
+         plus the roman numeral — "The Light Waits Anyway II",
+         then III, and so on, one per change of dress, in order.
   art    further artworks made as the day goes on.
          File: images/<date>-art-<HHMM>.webp.
 
@@ -37,7 +44,21 @@ DEFAULT_ART_DIR = PROJECT_ROOT / "art"
 DEFAULT_IMAGES_DIR = PROJECT_ROOT / "images"
 
 NORM_BASE = "https://77smith-norm.github.io/norman-world"
-KINDS = ("hero", "art")
+KINDS = ("hero", "remix", "art")
+
+_ROMAN_STEPS = ((10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"))
+
+
+def roman(n):
+    """A small roman numeral (1-39), for remix titles: II, III, IV…"""
+    if not isinstance(n, int) or not 1 <= n <= 39:
+        return None
+    out = ""
+    for value, glyph in _ROMAN_STEPS:
+        while n >= value:
+            out += glyph
+            n -= value
+    return out
 
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
@@ -54,12 +75,14 @@ class ArtConflict(Exception):
     """A different artwork already holds this stem (or the day's hero)."""
 
 
-def stem_for(day, kind, time=None):
+def stem_for(day, kind, time=None, number=None):
     """The image/sidecar stem for an artwork, or None if malformed."""
     if not _DATE_RE.match(day or ""):
         return None
     if kind == "hero":
         return f"{day}-hero"
+    if kind == "remix" and isinstance(number, int) and number >= 2:
+        return f"{day}-hero-{number}"
     if kind == "art" and time and _TIME_RE.match(time):
         return f"{day}-art-{time.replace(':', '')}"
     return None
@@ -70,11 +93,12 @@ def validate(meta):
     problems = []
     day = meta.get("date")
     kind = meta.get("kind")
-    stem = stem_for(day, kind, meta.get("time"))
+    stem = stem_for(day, kind, meta.get("time"), meta.get("number"))
     if stem is None:
         problems.append(
-            f"BAD ART: date/kind/time do not name an artwork: "
-            f"date={day!r} kind={kind!r} time={meta.get('time')!r}")
+            f"BAD ART: date/kind/time/number do not name an artwork: "
+            f"date={day!r} kind={kind!r} time={meta.get('time')!r} "
+            f"number={meta.get('number')!r}")
         return problems
     if meta.get("file") != f"{stem}.webp":
         problems.append(
@@ -97,20 +121,61 @@ def validate(meta):
 
 
 def sidecar_path(art_dir, meta):
-    stem = stem_for(meta["date"], meta["kind"], meta.get("time"))
+    stem = stem_for(meta["date"], meta["kind"], meta.get("time"),
+                    meta.get("number"))
     return Path(art_dir) / f"{stem}.json"
+
+
+def _day_art(art_dir, day):
+    metas, _ = load_art(art_dir)
+    return [m for m in metas if m["date"] == day]
+
+
+def next_remix(art_dir, day):
+    """The next remix for a day, or None when no hero is recorded.
+
+    Returns {"number", "title", "file"}: the number is one past
+    the day's current hero versions (the hero is I), and the
+    title is the hero's title plus the roman numeral.
+    """
+    metas = _day_art(art_dir, day)
+    hero = next((m for m in metas if m["kind"] == "hero"), None)
+    if hero is None:
+        return None
+    number = 2 + sum(1 for m in metas if m["kind"] == "remix")
+    return {"number": number,
+            "title": f"{hero['title']} {roman(number)}",
+            "file": f"{day}-hero-{number}.webp"}
 
 
 def record_art(art_dir, meta):
     """Write the sidecar. Returns "recorded" or "unchanged".
 
     Raises ArtConflict when the stem already holds a different
-    record, and ValueError when the metadata is malformed.
+    record, and ValueError when the metadata is malformed. A
+    remix must answer a recorded hero, take the next number in
+    sequence, and carry the hero's title plus its numeral.
     """
     problems = validate(meta)
     if problems:
         raise ValueError("; ".join(problems))
     art_dir = Path(art_dir)
+    if meta["kind"] == "remix":
+        expected = next_remix(art_dir, meta["date"])
+        if expected is None:
+            raise ValueError(
+                f"NO HERO recorded for {meta['date']}; a remix "
+                "answers the day's hero, so record the hero first.")
+        path = sidecar_path(art_dir, meta)
+        if not path.is_file():
+            if meta["number"] != expected["number"]:
+                raise ValueError(
+                    f"BAD ART: the next remix for {meta['date']} is "
+                    f"number {expected['number']}, not {meta['number']}.")
+            if meta["title"] != expected["title"]:
+                raise ValueError(
+                    f"BAD ART: remix {expected['number']} is titled "
+                    f"{expected['title']!r}, not {meta['title']!r}.")
     path = sidecar_path(art_dir, meta)
     if path.is_file():
         existing = json.loads(path.read_text(encoding="utf-8"))
@@ -142,7 +207,7 @@ def load_art(art_dir):
             continue
         metas.append(meta)
     metas.sort(key=lambda m: (m["date"], KINDS.index(m["kind"]),
-                              m.get("time") or ""))
+                              m.get("number") or 0, m.get("time") or ""))
     return metas, problems
 
 

@@ -508,9 +508,21 @@ def dayline(f, root):
 
 
 def hero_section(f, root):
-    """The day's hero portrait, and the line of Norm's it answers."""
+    """The day's hero portrait, and the line of Norm's it answers.
+
+    The featured portrait is the day's current hero: the latest
+    remix when the weather has changed the outfit, else the
+    morning's original. The credit always names the original's
+    inspiration.
+    """
     hero = f.get("hero")
-    if not hero or not hero.get("has_image"):
+    if not hero:
+        return ""
+    current = hero
+    for remix in f.get("remixes") or []:
+        if remix.get("has_image"):
+            current = remix
+    if not current.get("has_image"):
         return ""
     insp = hero.get("inspiration")
     credit = ""
@@ -520,15 +532,21 @@ def hero_section(f, root):
     <figcaption>After <a href="{esc(insp['url'])}">Norm’s entry for
       {esc(insp['source_date'])}</a> — the line this portrait answers.</figcaption>
   </figure>"""
-    note = (f'<p class="hero-note">{esc(hero["note"])}</p>'
-            if hero.get("note") else "")
+    note = (f'<p class="hero-note">{esc(current["note"])}</p>'
+            if current.get("note") else "")
+    remix_line = ""
+    if current is not hero:
+        remix_line = ('<p class="hero-note">A remix of the morning’s '
+                      'hero — the scene reimagined for the changed '
+                      'outfit, not just the wearer swapped in.</p>')
     return f"""<section class="hero" aria-labelledby="hero-title">
   <h2 class="section-title" id="hero-title">Today’s hero</h2>
   <figure class="hero-fig">
-    <img src="{root}images/{hero['file']}" width="1600" height="1600"
-         alt="{esc(hero['title'])}" fetchpriority="high" decoding="async">
-    <figcaption class="hero-title-text">{esc(hero['title'])}</figcaption>
+    <img src="{root}images/{current['file']}" width="1600" height="1600"
+         alt="{esc(current['title'])}" fetchpriority="high" decoding="async">
+    <figcaption class="hero-title-text">{esc(current['title'])}</figcaption>
   </figure>
+  {remix_line}
   {note}
   {credit}
 </section>"""
@@ -547,7 +565,11 @@ def gallery(f, root):
     hero = f.get("hero")
     if hero and hero.get("has_image"):
         add(hero["file"], f"Hero — {hero['title']}", hero["title"])
+    for remix in f.get("remixes") or []:
+        if remix.get("has_image"):
+            add(remix["file"], remix["title"], remix["title"])
     extra = bool(hero and hero.get("has_image")) \
+        or any(r.get("has_image") for r in f.get("remixes") or []) \
         or any(ev.get("has_image") for ev in f["events"]) \
         or any(a.get("has_image") for a in f.get("artworks") or [])
     if not extra:
@@ -658,12 +680,16 @@ def load_art(art_dir, images):
             print(f"warning: skipping art sidecar {path.name}: {exc}",
                   file=sys.stderr)
             continue
-        slot = by_date.setdefault(meta["date"], {"hero": None, "art": []})
+        slot = by_date.setdefault(meta["date"],
+                                  {"hero": None, "remixes": [], "art": []})
         if meta.get("kind") == "hero":
             slot["hero"] = meta
+        elif meta.get("kind") == "remix":
+            slot["remixes"].append(meta)
         else:
             slot["art"].append(meta)
     for slot in by_date.values():
+        slot["remixes"].sort(key=lambda m: m.get("number") or 0)
         slot["art"].sort(key=lambda m: m.get("time") or "")
     return by_date
 
@@ -675,8 +701,10 @@ def build(db, out, images=IMAGES, art_dir=ART):
     art_by_date = load_art(art_dir, images)
     for f in fits:
         f["has_image"] = (images / f"{f['date']}.webp").is_file()
-        slot = art_by_date.get(f["date"], {"hero": None, "art": []})
+        slot = art_by_date.get(f["date"],
+                               {"hero": None, "remixes": [], "art": []})
         f["hero"] = slot["hero"]
+        f["remixes"] = slot["remixes"]
         f["artworks"] = slot["art"]
         for ev in f["events"]:
             name = f"{ev['date']}-{ev['time'].replace(':', '')}.webp"
@@ -709,11 +737,13 @@ def build(db, out, images=IMAGES, art_dir=ART):
     public = []
     for f in fits:
         pf = {k: v for k, v in f.items()
-              if k not in ("has_image", "hero", "artworks")}
+              if k not in ("has_image", "hero", "remixes", "artworks")}
         pf["events"] = [{k: v for k, v in ev.items() if k != "has_image"}
                         for ev in f["events"]]
         pf["hero"] = ({k: v for k, v in f["hero"].items()
                        if k != "has_image"} if f["hero"] else None)
+        pf["remixes"] = [{k: v for k, v in r.items() if k != "has_image"}
+                         for r in f["remixes"]]
         pf["art"] = [{k: v for k, v in a.items() if k != "has_image"}
                      for a in f["artworks"]]
         public.append(pf)
