@@ -760,6 +760,52 @@ kbd {
   .decor .fall { opacity: .6; top: var(--y, 30%); }
 }
 
+/* the day's hero portrait, and the line of Norm's it answers */
+.hero { margin: 34px 0 6px; }
+.hero-fig { margin: 14px 0 0; }
+.hero-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  box-shadow: 0 18px 40px -18px rgba(60, 40, 10, .5);
+}
+.hero-title-text {
+  margin-top: 10px;
+  font: italic 600 19px/1.35 var(--display, serif);
+  color: var(--ink);
+}
+.hero-note { margin: 8px 0 0; color: var(--ink-soft); font-size: 16px; }
+.hero-inspiration { margin: 18px 0 0; padding: 4px 0 4px 20px; border-left: 3px solid var(--accent, #c8601d); }
+.hero-inspiration blockquote {
+  margin: 0;
+  font: italic 500 20px/1.45 var(--display, serif);
+  color: var(--ink);
+}
+.hero-inspiration figcaption { margin-top: 6px; color: var(--ink-soft); font-size: 14px; }
+
+/* the day in pictures: hero, fits, and artworks in one gallery */
+.gallery { margin: 34px 0 6px; }
+.g-grid {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+}
+.g-item { margin: 0; }
+.g-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 8px 18px -10px rgba(60, 40, 10, .45);
+}
+.g-cap { display: block; margin-top: 6px; color: var(--ink-soft); font-size: 13.5px; }
+
 /* through the day: the day page's timeline of changes */
 .dayline { margin: 34px 0 6px; }
 .tl { list-style: none; margin: 14px 0 0; padding: 0; }

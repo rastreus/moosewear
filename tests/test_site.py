@@ -144,3 +144,105 @@ def test_fits_json_is_the_ledger(built):
     fits = json.loads((built / "fits.json").read_text())
     assert [f["date"] for f in fits] == ["2026-09-30", "2026-10-01", "2026-10-02"]
     assert "has_image" not in fits[0]
+
+
+# ---------- the day's art: hero + gallery ----------
+
+NORM_LINE = ("Nothing is finished — the half-built city, the scarred "
+             "stone — and the light waits anyway.")
+
+
+@pytest.fixture()
+def built_with_art(tmp_path):
+    db = tmp_path / "wardrobe.db"
+    images = tmp_path / "images"
+    images.mkdir()
+    artdir = tmp_path / "art"
+    artdir.mkdir()
+    with store.connect(db) as conn:
+        store.add_outfit(conn, entry("2026-10-01", "Dense fog"))
+        store.add_outfit(conn, entry("2026-10-02", "Partly sunny"))
+        store.add_event(conn, {
+            "date": "2026-10-02", "kind": "night", "time": "20:30",
+            "action": "dress", "outfit": "plum velour pajamas",
+            "reason": "Winding down.", "detail": {"temp_f": 48}})
+    for name in ("2026-10-01.webp", "2026-10-02.webp",
+                 "2026-10-02-2030.webp", "2026-10-02-hero.webp",
+                 "2026-10-02-art-1527.webp"):
+        (images / name).write_bytes(b"RIFF")
+    (artdir / "2026-10-02-hero.json").write_text(json.dumps({
+        "date": "2026-10-02", "kind": "hero",
+        "file": "2026-10-02-hero.webp", "title": "The Waiting Light",
+        "note": "Fog, scaffolding, one golden thread.",
+        "inspiration": {"source_date": "2026-10-01", "line": NORM_LINE,
+                        "url": "https://example.com/pages/2026-10-01.html"},
+    }), encoding="utf-8")
+    (artdir / "2026-10-02-art-1527.json").write_text(json.dumps({
+        "date": "2026-10-02", "kind": "art", "time": "15:27",
+        "file": "2026-10-02-art-1527.webp", "title": "Thread study",
+        "note": "", "inspiration": None,
+    }), encoding="utf-8")
+    out = tmp_path / "_site"
+    site.build(db, out, images=images, art_dir=artdir)
+    return out
+
+
+def test_day_page_features_the_hero_and_credits_norm(built_with_art):
+    page = (built_with_art / "day" / "2026-10-02.html").read_text(
+        encoding="utf-8")
+    assert "Today’s hero" in page
+    assert "2026-10-02-hero.webp" in page
+    assert "The Waiting Light" in page
+    assert NORM_LINE in page
+    assert 'href="https://example.com/pages/2026-10-01.html"' in page
+
+
+def test_day_page_gallery_collects_the_days_pictures(built_with_art):
+    page = (built_with_art / "day" / "2026-10-02.html").read_text(
+        encoding="utf-8")
+    assert "The day in pictures" in page
+    for name in ("2026-10-02-hero.webp", "2026-10-02.webp",
+                 "2026-10-02-2030.webp", "2026-10-02-art-1527.webp"):
+        assert name in page, name
+    assert "Thread study" in page
+
+
+def test_index_features_the_latest_days_hero(built_with_art):
+    page = (built_with_art / "index.html").read_text(encoding="utf-8")
+    assert "Today’s hero" in page
+    assert "2026-10-02-hero.webp" in page
+
+
+def test_a_day_without_art_has_no_hero_or_gallery(built_with_art):
+    page = (built_with_art / "day" / "2026-10-01.html").read_text(
+        encoding="utf-8")
+    assert "Today’s hero" not in page
+    assert "The day in pictures" not in page
+
+
+def test_fits_json_carries_the_art(built_with_art):
+    data = json.loads((built_with_art / "fits.json").read_text(
+        encoding="utf-8"))
+    by_date = {f["date"]: f for f in data}
+    assert by_date["2026-10-02"]["hero"]["title"] == "The Waiting Light"
+    assert by_date["2026-10-02"]["hero"]["inspiration"]["line"] == NORM_LINE
+    assert [a["title"] for a in by_date["2026-10-02"]["art"]] == [
+        "Thread study"]
+    assert by_date["2026-10-01"]["hero"] is None
+    assert by_date["2026-10-01"]["art"] == []
+    assert "has_image" not in by_date["2026-10-02"]["hero"]
+
+
+def test_a_malformed_sidecar_never_breaks_the_build(tmp_path):
+    db = tmp_path / "wardrobe.db"
+    images = tmp_path / "images"
+    images.mkdir()
+    artdir = tmp_path / "art"
+    artdir.mkdir()
+    (artdir / "broken.json").write_text("{not json", encoding="utf-8")
+    with store.connect(db) as conn:
+        store.add_outfit(conn, entry("2026-10-02", "Partly sunny"))
+    out = tmp_path / "_site"
+    site.build(db, out, images=images, art_dir=artdir)
+    page = (out / "day" / "2026-10-02.html").read_text(encoding="utf-8")
+    assert "Today’s hero" not in page

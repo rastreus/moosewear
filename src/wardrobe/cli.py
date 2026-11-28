@@ -17,6 +17,21 @@
     wardrobe anchor spec [--anchor-dir PATH]
     wardrobe anchor dress-prompt --outfit "..." [--context "..."] \
         [--anchor-dir PATH]
+    wardrobe art record --date 2026-01-01 --kind hero --title "..." \
+        [--note "..."] [--time 14:05] \
+        [--inspired-date 2025-12-31 --inspired-line "..." \
+         --inspired-url "https://..."]
+    wardrobe art list
+    wardrobe art norm-line --date 2026-01-01 [--max-back 7]
+
+A day's art — its hero portrait and any later artworks — is kept as
+sidecars in art/ (see art.py), with the ledger's slot semantics:
+an identical re-record is a no-op, a different one is refused.
+`art norm-line` prints the inspiration for a day's hero — Norm's
+line from the previous calendar day's Norman World entry, walking
+back to the most recent entry that has one — as JSON, or exits 3
+when no entry in reach carries a line; the hero then proceeds
+uninspired, never blocked.
 
 The day's outfit is decomposed into layers ([{"name", "role"}],
 role outer/extra/core) so scheduled checks can shed, restore, or
@@ -48,7 +63,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import anchor, core, store
+from . import anchor, art, core, store
 
 ACTION_LABELS = {
     "shed": "layers off",
@@ -404,6 +419,79 @@ def cmd_anchor_dress_prompt(args):
     return 0
 
 
+def _art_dirs(args):
+    art_dir = Path(args.art_dir) if args.art_dir else art.DEFAULT_ART_DIR
+    images_dir = (Path(args.images_dir) if args.images_dir
+                  else art.DEFAULT_IMAGES_DIR)
+    return art_dir, images_dir
+
+
+def cmd_art_record(args):
+    art_dir, images_dir = _art_dirs(args)
+    stem = art.stem_for(args.date, args.kind, args.time)
+    if stem is None:
+        print("BAD ART: --date/--kind/--time do not name an artwork "
+              "(art pieces need --time HH:MM).")
+        return 3
+    inspiration = None
+    given = (args.inspired_date, args.inspired_line, args.inspired_url)
+    if any(given):
+        if not all(given):
+            print("BAD ART: inspiration is all-or-none: --inspired-date, "
+                  "--inspired-line and --inspired-url together.")
+            return 3
+        inspiration = {"source_date": args.inspired_date,
+                       "line": args.inspired_line,
+                       "url": args.inspired_url}
+    meta = {"date": args.date, "kind": args.kind,
+            "file": f"{stem}.webp", "title": args.title,
+            "note": args.note or "", "inspiration": inspiration}
+    if args.time:
+        meta["time"] = args.time
+    if not (images_dir / meta["file"]).is_file():
+        print(f"NO IMAGE: {meta['file']} is not in {images_dir}; "
+              "art is recorded only for an image that exists.")
+        return 3
+    try:
+        result = art.record_art(art_dir, meta)
+    except art.ArtConflict as exc:
+        print(str(exc))
+        return 3
+    except ValueError as exc:
+        print(str(exc))
+        return 3
+    print(f"ART {'RECORDED' if result == 'recorded' else 'UNCHANGED'} "
+          f"{args.date}: {meta['file']} — {args.title}")
+    return 0
+
+
+def cmd_art_list(args):
+    art_dir, _ = _art_dirs(args)
+    metas, problems = art.load_art(art_dir)
+    for line in problems:
+        print(line)
+    if not metas:
+        print("No art recorded yet.")
+        return 0
+    for m in metas:
+        insp = m.get("inspiration")
+        suffix = (f"  (after Norm, {insp['source_date']})" if insp else "")
+        print(f"{m['date']}  {m['kind']:<4}  {m['file']}  {m['title']}{suffix}")
+    return 0
+
+
+def cmd_art_norm_line(args):
+    found = art.find_inspiration(art.fetch_page, args.date,
+                                 base=args.base_url, max_back=args.max_back)
+    if found is None:
+        print(f"NO INSPIRATION: no Norman World entry in the "
+              f"{args.max_back} days before {args.date} carries a line; "
+              "the hero proceeds from the outfit and weather alone.")
+        return 3
+    print(json.dumps(found, indent=2))
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="wardrobe", description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -502,6 +590,44 @@ def main(argv=None):
     p_ad.add_argument("--context", default=None,
                       help="one sentence of occasion/weather context")
     p_ad.set_defaults(fn=cmd_anchor_dress_prompt)
+
+    p_art = sub.add_parser("art")
+    art_sub = p_art.add_subparsers(dest="art_cmd", required=True)
+
+    def art_common(p):
+        p.add_argument("--art-dir", default=None,
+                       help="art sidecar directory (default: art/ in "
+                            "the project root)")
+        p.add_argument("--images-dir", default=None,
+                       help="images directory (default: images/ in "
+                            "the project root)")
+
+    p_ar = art_sub.add_parser("record")
+    art_common(p_ar)
+    p_ar.add_argument("--date", required=True)
+    p_ar.add_argument("--kind", required=True, choices=art.KINDS)
+    p_ar.add_argument("--time", default=None,
+                      help="HH:MM the piece was made (required for "
+                           "kind=art; the hero is the day's one piece)")
+    p_ar.add_argument("--title", required=True)
+    p_ar.add_argument("--note", default=None)
+    p_ar.add_argument("--inspired-date", default=None)
+    p_ar.add_argument("--inspired-line", default=None)
+    p_ar.add_argument("--inspired-url", default=None)
+    p_ar.set_defaults(fn=cmd_art_record)
+
+    p_al = art_sub.add_parser("list")
+    art_common(p_al)
+    p_al.set_defaults(fn=cmd_art_list)
+
+    p_an = art_sub.add_parser("norm-line")
+    art_common(p_an)
+    p_an.add_argument("--date", required=True,
+                      help="the fit's date; the line comes from the "
+                           "previous calendar day's entry, walking back")
+    p_an.add_argument("--base-url", default=art.NORM_BASE)
+    p_an.add_argument("--max-back", type=int, default=7)
+    p_an.set_defaults(fn=cmd_art_norm_line)
 
     args = parser.parse_args(argv)
     args.db = getattr(args, "db", None) or os.environ.get("WARDROBE_DB") \

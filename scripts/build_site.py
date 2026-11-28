@@ -2,8 +2,10 @@
 """Build the moosewear daily-fit calendar site from the ledger.
 
 Reads the wearer's SQLite ledger (default: wardrobe.db in the repo
-root) and the per-day images in images/ (named YYYY-MM-DD.webp), and
-writes a static site to _site/:
+root), the per-day images in images/ (named YYYY-MM-DD.webp), and
+the art sidecars in art/ (one JSON per artwork: the day's hero
+portrait and any later pieces, written by `wardrobe art record`),
+and writes a static site to _site/:
 
   index.html        the latest fit, the latest month, the closet rail
   <YYYY-MM>.html    one calendar page per month with fits
@@ -31,6 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 IMAGES = ROOT / "images"
+ART = ROOT / "art"
 ASSETS = ROOT / "site"
 REPO_URL = "https://github.com/rastreus/moosewear"
 FONTS = ("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK"
@@ -445,6 +448,7 @@ def month_page(key, fits, months, all_fits, root=""):
     body = f"""{masthead(all_fits, root)}
 <main>
 {feature(all_fits[-1], root) if is_latest else ''}
+{hero_section(all_fits[-1], root) if is_latest else ''}
 <section class="month" aria-labelledby="month-title">
   <div class="month-head">
     <div>
@@ -503,6 +507,69 @@ def dayline(f, root):
 </section>"""
 
 
+def hero_section(f, root):
+    """The day's hero portrait, and the line of Norm's it answers."""
+    hero = f.get("hero")
+    if not hero or not hero.get("has_image"):
+        return ""
+    insp = hero.get("inspiration")
+    credit = ""
+    if insp:
+        credit = f"""<figure class="hero-inspiration">
+    <blockquote>“{esc(insp['line'])}”</blockquote>
+    <figcaption>After <a href="{esc(insp['url'])}">Norm’s entry for
+      {esc(insp['source_date'])}</a> — the line this portrait answers.</figcaption>
+  </figure>"""
+    note = (f'<p class="hero-note">{esc(hero["note"])}</p>'
+            if hero.get("note") else "")
+    return f"""<section class="hero" aria-labelledby="hero-title">
+  <h2 class="section-title" id="hero-title">Today’s hero</h2>
+  <figure class="hero-fig">
+    <img src="{root}images/{hero['file']}" width="1600" height="1600"
+         alt="{esc(hero['title'])}" fetchpriority="high" decoding="async">
+    <figcaption class="hero-title-text">{esc(hero['title'])}</figcaption>
+  </figure>
+  {note}
+  {credit}
+</section>"""
+
+
+def gallery(f, root):
+    """Every picture the day gathered: hero, fits, and artworks."""
+    items = []
+
+    def add(file, caption, alt):
+        items.append(
+            f'<li class="g-item"><img src="{root}images/{file}" width="900" '
+            f'height="900" loading="lazy" decoding="async" alt="{esc(alt)}">'
+            f'<span class="g-cap">{esc(caption)}</span></li>')
+
+    hero = f.get("hero")
+    if hero and hero.get("has_image"):
+        add(hero["file"], f"Hero — {hero['title']}", hero["title"])
+    extra = bool(hero and hero.get("has_image")) \
+        or any(ev.get("has_image") for ev in f["events"]) \
+        or any(a.get("has_image") for a in f.get("artworks") or [])
+    if not extra:
+        return ""
+    if f["has_image"]:
+        add(f"{f['date']}.webp", "The morning fit", f["outfit"])
+    for ev in f["events"]:
+        if ev.get("has_image") and ev["action"] != "none":
+            name = f"{ev['date']}-{ev['time'].replace(':', '')}.webp"
+            label = EVENT_LABELS.get(ev["action"], ev["action"])
+            add(name, f"{label} · {ev['time']}", ev["outfit"])
+    for a in f.get("artworks") or []:
+        if a.get("has_image"):
+            add(a["file"], a["title"], a["title"])
+    if not items:
+        return ""
+    return f"""<section class="gallery" aria-labelledby="gallery-title">
+  <h2 class="section-title" id="gallery-title">The day in pictures</h2>
+  <ul class="g-grid" role="list">{''.join(items)}</ul>
+</section>"""
+
+
 def day_page(f, prev_f, next_f, number):
     root = "../"
     d = d_of(f)
@@ -531,7 +598,9 @@ def day_page(f, prev_f, next_f, number):
   <p class="where">📍 {esc(f['location'])}</p>
 </header>
 {feature(f, root, on_day=True)}
+{hero_section(f, root)}
 {dayline(f, root)}
+{gallery(f, root)}
 {nav}
 </main>"""
     return layout(f"{short_date(d)}, {d.year} · moosewear", body, root,
@@ -572,12 +641,43 @@ def load(db):
         con.close()
 
 
-def build(db, out, images=IMAGES):
+def load_art(art_dir, images):
+    """Art sidecars by date: {"hero": meta|None, "art": [meta, ...]}.
+
+    A malformed sidecar warns and is skipped — one bad file must
+    never take the whole calendar down.
+    """
+    by_date = {}
+    if not art_dir.is_dir():
+        return by_date
+    for path in sorted(art_dir.glob("*.json")):
+        try:
+            meta = json.loads(path.read_text(encoding="utf-8"))
+            meta["has_image"] = (images / meta["file"]).is_file()
+        except (OSError, KeyError, json.JSONDecodeError) as exc:
+            print(f"warning: skipping art sidecar {path.name}: {exc}",
+                  file=sys.stderr)
+            continue
+        slot = by_date.setdefault(meta["date"], {"hero": None, "art": []})
+        if meta.get("kind") == "hero":
+            slot["hero"] = meta
+        else:
+            slot["art"].append(meta)
+    for slot in by_date.values():
+        slot["art"].sort(key=lambda m: m.get("time") or "")
+    return by_date
+
+
+def build(db, out, images=IMAGES, art_dir=ART):
     fits = load(db)
     if not fits:
         sys.exit("no outfits in ledger — nothing to build")
+    art_by_date = load_art(art_dir, images)
     for f in fits:
         f["has_image"] = (images / f"{f['date']}.webp").is_file()
+        slot = art_by_date.get(f["date"], {"hero": None, "art": []})
+        f["hero"] = slot["hero"]
+        f["artworks"] = slot["art"]
         for ev in f["events"]:
             name = f"{ev['date']}-{ev['time'].replace(':', '')}.webp"
             ev["has_image"] = (images / name).is_file()
@@ -608,9 +708,14 @@ def build(db, out, images=IMAGES):
 
     public = []
     for f in fits:
-        pf = {k: v for k, v in f.items() if k != "has_image"}
+        pf = {k: v for k, v in f.items()
+              if k not in ("has_image", "hero", "artworks")}
         pf["events"] = [{k: v for k, v in ev.items() if k != "has_image"}
                         for ev in f["events"]]
+        pf["hero"] = ({k: v for k, v in f["hero"].items()
+                       if k != "has_image"} if f["hero"] else None)
+        pf["art"] = [{k: v for k, v in a.items() if k != "has_image"}
+                     for a in f["artworks"]]
         public.append(pf)
     (out / "fits.json").write_text(json.dumps(public, indent=2), encoding="utf-8")
     return fits, months

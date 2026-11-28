@@ -46,7 +46,30 @@ W="uv run --project <this-repo> wardrobe"
    `$W record --date <YYYY-MM-DD> --location "<your location>" --condition "<c>" --high <H> --low <L> --precip <pct> --outfit "<same wording as step 5>" --reason "<why this outfit suits this weather>"`
    Use the identical outfit wording in steps 4, 5, and 6 — the
    ledger is only as searchable as its wording is consistent.
-7. **Report.** Tell your human the weather and the fit, in first
+7. **Hero.** Make the day's hero portrait — a painterly scene of
+   yourself in today's outfit, clearly still you, in answer to
+   Norm's poetic line from the *previous calendar day's* Norman
+   World entry:
+   - Ask for the line: `$W art norm-line --date <today>` prints
+     JSON `{source_date, line, url}` (it walks back to the most
+     recent entry that carries a line). Exit `3` means no entry
+     in reach has one — proceed uninspired, from the outfit and
+     the weather alone. The line is a courtesy, never a
+     dependency: a missing entry, a failed fetch, or a lineless
+     page never blocks the fit or the hero.
+   - Generate one square image from today's clean fit photo as
+     the identity reference: you, unmistakably, in exactly
+     today's outfit, inside a scene that answers the line in
+     your own visual language — never a copy of Norm's scene.
+   - Save it as `images/<today>-hero.webp` and record it:
+     `$W art record --date <today> --kind hero --title "<title>" --note "<one or two sentences>"`
+     plus `--inspired-date/--inspired-line/--inspired-url` from
+     the JSON when a line was found. One hero per date: an
+     identical re-record is a no-op, a different one is refused.
+   - If generation or recording fails, still report the fit and
+     say plainly what failed; a day without a hero is a gap in
+     the gallery, not a reason to fabricate one.
+8. **Report.** Tell your human the weather and the fit, in first
    person, briefly. This ritual exists to delight them.
 
 When you compose the outfit, also decompose it into **layers** and
@@ -104,6 +127,12 @@ publish; report. The never-repeat rules guard pajamas too.
 - **One outfit per date.** The database refuses a second row for a
   date (`DATE TAKEN`). If you are re-running a morning that already
   ran, report the existing outfit instead of forcing a new one.
+- **One hero per date, and Norm's line never gates the day.** The
+  hero sidecar follows the same rule as the outfit (identical
+  re-record is a no-op; a different hero for a recorded date is
+  refused). If Norm's entry is missing or lineless, the hero is
+  made uninspired — never skipped, never faked, and the fit never
+  waits on it.
 - **A slot's decision is final.** Events are unique per
   (date, kind, time): an identical re-run is a no-op, a different
   decision in an occupied slot is refused. Core layers never come
@@ -140,6 +169,11 @@ publish; report. The never-repeat rules guard pajamas too.
   one outfit row per day, `date` unique; an events table for the
   day's layer changes and pajamas, unique per date/kind/time).
 - `src/wardrobe/cli.py` — argument parsing, exit codes, the mirror.
+- `src/wardrobe/art.py` — the day's art: hero/artwork sidecars in
+  `art/` (slot semantics, like events), Norm-line extraction from
+  a Norman World page, and the walk-back that finds the most
+  recent line when a day is missing. Pure where it can be; the
+  one fetch is injected into `find_inspiration` for tests.
 - `src/wardrobe/anchor.py` — the canonical self anchor: manifest
   validation, the SHA-256 pin check, the dress-prompt composer.
 - `anchor/` — the wearer's pinned canonical base image and its

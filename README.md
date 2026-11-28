@@ -126,7 +126,15 @@ ledger and generates the calendar (`index.html`), one page per
 month, and one page per fit. The look lives in `site/` (`style.css`
 and a few lines of `site.js`). Each fit stands in a little sky tinted
 for its weather, and the palette is read off the outfit's own color
-words. It works on phones and in dark mode. Preview it locally with
+words. Each day also carries a **hero portrait** — a painterly
+scene of the wearer in the day's fit, made in answer to the poetic
+line from [Norman World](https://77smith-norm.github.io/norman-world/)'s
+previous-day entry — and a gallery collecting every picture the day
+gathered, as outfits change from morning to pajamas. The art and
+its inspirations are recorded as sidecars in `art/` through
+`wardrobe art record`; the line is a courtesy, never a dependency —
+when no entry in reach carries one, the hero is made from the
+outfit and the weather alone. It works on phones and in dark mode. Preview it locally with
 `python3 scripts/build_site.py && python3 -m http.server -d _site`.
 Clone the repo and you have the whole pipeline: ledger, images,
 generator, workflow.
