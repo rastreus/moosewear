@@ -140,6 +140,22 @@ def test_missing_photo_gets_a_placeholder(built):
     assert "images/2026-10-01.webp" not in page
 
 
+def test_pages_carry_no_filler_copy(built):
+    """Clean-copy pass (2026-11-29): strings that restate a label,
+    hint at a visible affordance, duplicate a link's destination,
+    or repeat an idea stated elsewhere on the page stay cut."""
+    pages = [(built / "index.html").read_text(encoding="utf-8"),
+             (built / "day" / "2026-10-01.html").read_text(encoding="utf-8")]
+    for page in pages:
+        for filler in ("See the full look", "tap a day",
+                       "Scroll the rail", "Made with felt",
+                       "Every morning: check the weather",
+                       "Dressed for the weather. Never the same fit twice.",
+                       "flip through the days", "% chance",
+                       "Why this fit</span>"):
+            assert filler not in page, filler
+
+
 def test_fits_json_is_the_ledger(built):
     fits = json.loads((built / "fits.json").read_text())
     assert [f["date"] for f in fits] == ["2026-09-30", "2026-10-01", "2026-10-02"]
@@ -271,7 +287,10 @@ def test_the_hero_section_features_the_latest_remix(built_with_remix):
     featured = page[hero_at:gallery_at]
     assert "2026-10-02-hero-2.webp" in featured
     assert "The Waiting Light II" in featured
-    assert "remix of the morning’s hero" in featured
+    # No defensive note explaining the remix (clean-copy rung 3):
+    # the picture and its own note carry it.
+    assert "remix of the morning’s hero" not in featured
+    assert "The fog lifted; the light stopped waiting." in featured
     assert NORM_LINE in featured  # the original's line is still credited
 
 

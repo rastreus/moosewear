@@ -146,18 +146,6 @@ def decor(kind):
     return f'<span class="decor" aria-hidden="true">{parts[kind]}</span>'
 
 
-def thermometer(lo, hi):
-    """Today's low-to-high stretch of a 10-100°F gradient."""
-    def pos(t):
-        return max(0, min(100, round((t - 10) / 90 * 100)))
-    a, b = pos(lo), pos(hi)
-    if b - a < 6:  # always leave a visible sliver
-        b = min(100, a + 6)
-        a = b - 6
-    return (f'<span class="thermo" aria-hidden="true"><span style="--lo:{a}%;'
-            f'--hi:{b}%"></span></span>')
-
-
 def raindrop(pct, day):
     """A droplet filled to the chance of precipitation; `day` keys its clipPath."""
     pct = max(0, min(100, int(pct)))
@@ -225,15 +213,15 @@ def palette(outfit, limit=8):
     return found[:limit]
 
 
-def buttons(outfit, named=False):
+def buttons(outfit):
+    """Felt dots for the outfit's colors; the names live in the
+    outfit text itself, so a printed label would only restate it."""
     items = "".join(
-        f'<li title="{esc(name)}"><span class="button" style="--c:{hexc}"></span>'
-        f'<span class="label">{esc(name)}</span></li>'
+        f'<li title="{esc(name)}"><span class="button" style="--c:{hexc}"></span></li>'
         for name, hexc in palette(outfit))
     if not items:
         return ""
-    cls = "buttons named" if named else "buttons"
-    return f'<ul class="{cls}" aria-label="The palette">{items}</ul>'
+    return f'<ul class="buttons" aria-label="The palette">{items}</ul>'
 
 
 # ---------- dates ----------
@@ -275,15 +263,18 @@ def photo(f, root, *, lazy=True, with_decor=False):
 
 
 def weather(f):
+    """One line: condition, the day's range, the rain chance.
+
+    No Sky/Temp/Rain labels — the icon, the °F, and the droplet
+    already say which is which (clean-copy rung 2), and the
+    gradient thermometer bar was decoration, not information.
+    """
     kind = sky_of(f["condition"])
-    return f"""<dl class="wx">
-  <div><dt>Sky</dt><dd>{icon(kind)}<span>{esc(f['condition'])}</span></dd></div>
-  <div><dt>Temp</dt><dd><span class="temps">
-    <span class="temps-nums"><span class="lo">{f['low_f']}°</span><span class="hi">{f['high_f']}°F</span></span>
-    {thermometer(f['low_f'], f['high_f'])}
-    <span class="sr-only"> low {f['low_f']}°F, high {f['high_f']}°F</span></span></dd></div>
-  <div><dt>Rain</dt><dd>{raindrop(f['precip_pct'], f['date'])}<span>{f['precip_pct']}% chance</span></dd></div>
-</dl>"""
+    return f"""<p class="wx">
+  <span class="wx-cond">{icon(kind)}<span>{esc(f['condition'])}</span></span>
+  <span class="wx-temps">{f['low_f']}°–{f['high_f']}°F</span>
+  <span class="wx-rain">{raindrop(f['precip_pct'], f['date'])}<span>{f['precip_pct']}% rain</span></span>
+</p>"""
 
 
 def feature(f, root, *, on_day=False):
@@ -291,23 +282,20 @@ def feature(f, root, *, on_day=False):
     d = d_of(f)
     if on_day:
         sky = f'<div class="sky sky-{kind}">{pic}</div>'
-        top, cta = "", ""
+        top = ""
     else:
         sky = (f'<a class="sky sky-{kind}" href="{root}day/{f["date"]}.html" '
                f'aria-label="Open {long_date(d)}">{pic}</a>')
         top = (f'<p class="eyebrow"><span data-latest="{f["date"]}">Latest fit</span>'
                f' · {long_date(d)}</p>')
-        cta = (f'<a class="cta" href="{root}day/{f["date"]}.html">See the full look '
-               f'<span class="arrow" aria-hidden="true">→</span></a>')
     return f"""<section class="feature{' on-day' if on_day else ''}">
   {sky}
   <div class="feature-body">
     {top}
     <p class="fit-text">{esc(f['outfit'])}</p>
-    {buttons(f['outfit'], named=on_day)}
+    {buttons(f['outfit'])}
     {weather(f)}
-    <aside class="why"><span class="why-label">Why this fit</span><p>{esc(f['reason'])}</p></aside>
-    {cta}
+    <aside class="why" aria-label="Why this fit"><p>{esc(f['reason'])}</p></aside>
   </div>
 </section>"""
 
@@ -347,21 +335,15 @@ def rail(fits, root):
             f'<span class="sky sky-{kind}">{pic}</span>'
             f'<span class="tag">{icon(kind)}<span>{d:%b} {d.day}</span>'
             f'<span class="t">{f["high_f"]}°/{f["low_f"]}°</span></span></a></li>')
-    more = len(fits) > RAIL_SIZE
-    sub = (f"The latest {RAIL_SIZE}, newest first." if more
-           else "Every fit so far, newest first.")
     return f"""<section class="closet" aria-labelledby="closet-title">
   <h2 class="section-title" id="closet-title">The closet</h2>
-  <p class="closet-sub">{sub} Scroll the rail →</p>
   <ul class="rail" role="list">{''.join(items)}</ul>
 </section>"""
 
 
 def footer(root):
     return f"""<footer class="foot">
-  <p>Every morning: check the weather, dress for it, never repeat.</p>
-  <p>Made with felt, forecasts &amp; a stubborn little ledger <span class="heart" aria-hidden="true">♥</span>
-    · <a href="{root}fits.json">fits.json</a> · <a href="{REPO_URL}">moosewear on GitHub</a></p>
+  <p><a href="{root}fits.json">fits.json</a> · <a href="{REPO_URL}">GitHub</a></p>
 </footer>"""
 
 
@@ -409,18 +391,18 @@ def brand(root, small=False):
 
 
 def masthead(fits, root):
+    """Brand at display size; the record as one small line.
+
+    The tagline and the footer used to restate what the stats
+    already prove (dressed for the weather, never repeats) —
+    one statement of an idea per page, and it is this line.
+    """
     n, run = len(fits), streak(fits)
     where = fits[-1]["location"]
     plural = "" if n == 1 else "s"
     return f"""<header class="masthead">
   {brand(root)}
-  <p class="tagline">Dressed for the weather. Never the same fit twice.</p>
-  <ul class="stats" role="list">
-    <li><b>{n}</b> fit{plural} worn</li>
-    <li><b>0</b> repeats, ever</li>
-    <li><b>{run}</b>-day streak</li>
-    <li>📍 {esc(where)}</li>
-  </ul>
+  <p class="stats"><b>{n}</b> fit{plural} · <b>0</b> repeats · <b>{run}</b>-day streak · {esc(where)}</p>
 </header>"""
 
 
@@ -453,7 +435,7 @@ def month_page(key, fits, months, all_fits, root=""):
   <div class="month-head">
     <div>
       <h2 class="section-title" id="month-title">{calendar.month_name[m]} <span class="soft">{y}</span></h2>
-      <p class="count">{n} fit{'' if n == 1 else 's'} this month<span class="hint"> · tap a day for the full look</span></p>
+      <p class="count">{n} fit{'' if n == 1 else 's'}</p>
     </div>
     <nav class="month-nav" aria-label="Months">{nav(i - 1, 'prev', '‹')}{nav(i + 1, 'next', '›')}</nav>
   </div>
@@ -529,16 +511,10 @@ def hero_section(f, root):
     if insp:
         credit = f"""<figure class="hero-inspiration">
     <blockquote>“{esc(insp['line'])}”</blockquote>
-    <figcaption>After <a href="{esc(insp['url'])}">Norm’s entry for
-      {esc(insp['source_date'])}</a> — the line this portrait answers.</figcaption>
+    <figcaption>After <a href="{esc(insp['url'])}">Norm, {esc(insp['source_date'])}</a></figcaption>
   </figure>"""
     note = (f'<p class="hero-note">{esc(current["note"])}</p>'
             if current.get("note") else "")
-    remix_line = ""
-    if current is not hero:
-        remix_line = ('<p class="hero-note">A remix of the morning’s '
-                      'hero — the scene reimagined for the changed '
-                      'outfit, not just the wearer swapped in.</p>')
     return f"""<section class="hero" aria-labelledby="hero-title">
   <h2 class="section-title" id="hero-title">Today’s hero</h2>
   <figure class="hero-fig">
@@ -546,7 +522,6 @@ def hero_section(f, root):
          alt="{esc(current['title'])}" fetchpriority="high" decoding="async">
     <figcaption class="hero-title-text">{esc(current['title'])}</figcaption>
   </figure>
-  {remix_line}
   {note}
   {credit}
 </section>"""
@@ -564,7 +539,7 @@ def gallery(f, root):
 
     hero = f.get("hero")
     if hero and hero.get("has_image"):
-        add(hero["file"], f"Hero — {hero['title']}", hero["title"])
+        add(hero["file"], hero["title"], hero["title"])
     for remix in f.get("remixes") or []:
         if remix.get("has_image"):
             add(remix["file"], remix["title"], remix["title"])
@@ -575,7 +550,7 @@ def gallery(f, root):
     if not extra:
         return ""
     if f["has_image"]:
-        add(f"{f['date']}.webp", "The morning fit", f["outfit"])
+        add(f"{f['date']}.webp", "Morning fit", f["outfit"])
     for ev in f["events"]:
         if ev.get("has_image") and ev["action"] != "none":
             name = f"{ev['date']}-{ev['time'].replace(':', '')}.webp"
@@ -607,17 +582,15 @@ def day_page(f, prev_f, next_f, number):
     nav = ""
     if prev_f or next_f:
         nav = (f'<nav class="daynav" aria-label="Other days">'
-               f'{link(prev_f, "prev", "← Before")}{link(next_f, "next", "After →")}</nav>'
-               '<p class="kbd-hint">Tip: <kbd>←</kbd> <kbd>→</kbd> flip through the days</p>')
+               f'{link(prev_f, "prev", "Before")}{link(next_f, "next", "After")}</nav>')
     body = f"""<div class="topbar">
   {brand(root, small=True)}
   <a class="pill-link" href="{root}{f['date'][:7]}.html">‹ Calendar</a>
 </div>
 <main>
 <header class="day-head">
-  <p class="eyebrow">Fit no. {number} · {d.year}</p>
-  <h1>{long_date(d)}</h1>
-  <p class="where">📍 {esc(f['location'])}</p>
+  <p class="eyebrow">No. {number} · {esc(f['location'])}</p>
+  <h1>{long_date(d)}, {d.year}</h1>
 </header>
 {feature(f, root, on_day=True)}
 {hero_section(f, root)}
