@@ -61,6 +61,15 @@ W="uv run --project <this-repo> wardrobe"
      the identity reference: you, unmistakably, in exactly
      today's outfit, inside a scene that answers the line in
      your own visual language — never a copy of Norm's scene.
+     Compose the generation instruction with
+     `$W art hero-prompt --scene "<the scene>" --outfit "<today's outfit>"`
+     and pass its output verbatim — never retype the prompt.
+     That composer carries the hard image rules: **no ears, no
+     antlers, no horns, no animal features** (Moose is a name,
+     not an animal form; the canonical base has none of these —
+     both 2026-11-29 heroes wrongly gained them), and **no text
+     or words anywhere in the image**, including background
+     signs, storefronts, posters, and objects.
    - Save it as `images/<today>-hero.webp` and record it:
      `$W art record --date <today> --kind hero --title "<title>" --note "<one or two sentences>"`
      plus `--inspired-date/--inspired-line/--inspired-url` from
@@ -117,7 +126,12 @@ Layer checks run every four hours after the morning (11:27,
      it now stands — the same world, evolved; not the wearer
      pasted into the old scene, and not a copy of the morning's
      composition. The wearer stays unmistakably himself, in
-     exactly the new worn outfit.
+     exactly the new worn outfit. Compose the instruction with
+     `$W art remix-prompt --scene "<the scene as it now stands>" --outfit "<the new worn outfit>"`
+     and pass its output verbatim; it carries the same hard
+     rules as the hero — no ears, no antlers, no animal
+     features, and no text or words anywhere, background
+     included.
    - Save it as the `file` from next-remix, record it with
      `$W art record --date <today> --kind remix --number <n> --title "<title from next-remix>" --note "<what changed, in a sentence>"`,
      and publish image + sidecar with the check's other files.
@@ -147,6 +161,14 @@ publish; report. The never-repeat rules guard pajamas too.
 - **One outfit per date.** The database refuses a second row for a
   date (`DATE TAKEN`). If you are re-running a morning that already
   ran, report the existing outfit instead of forcing a new one.
+- **No animal features, no text in any generated image.** Moose
+  has no ears, no antlers, no horns — the name is not an animal
+  form, and the canonical base is the authority. No image —
+  dress, hero, remix, pajamas — may contain text, words, letters,
+  numbers, signs, labels, or logos, in the foreground or the
+  background. Every generation instruction comes from a prompt
+  composer (`anchor dress-prompt`, `art hero-prompt`,
+  `art remix-prompt`), never retyped prose.
 - **One hero per date, and Norm's line never gates the day.** The
   hero sidecar follows the same rule as the outfit (identical
   re-record is a no-op; a different hero for a recorded date is

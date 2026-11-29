@@ -208,6 +208,7 @@ def test_day_page_features_the_hero_and_credits_norm(built_with_art):
         encoding="utf-8")
     assert "Today’s hero" in page
     assert "2026-10-02-hero.webp" in page
+    assert "data-hero-prev" not in page  # one version: no slideshow nav
     assert "The Waiting Light" in page
     assert NORM_LINE in page
     assert 'href="https://example.com/pages/2026-10-01.html"' in page
@@ -292,6 +293,33 @@ def test_the_hero_section_features_the_latest_remix(built_with_remix):
     assert "remix of the morning’s hero" not in featured
     assert "The fog lifted; the light stopped waiting." in featured
     assert NORM_LINE in featured  # the original's line is still credited
+
+
+def test_the_hero_section_is_a_slideshow_of_every_version(built_with_remix):
+    page = (built_with_remix / "day" / "2026-10-02.html").read_text(
+        encoding="utf-8")
+    hero_at = page.index("Today’s hero")
+    gallery_at = page.index("The day in pictures")
+    featured = page[hero_at:gallery_at]
+    # Both versions appear at full hero size, original first, and
+    # the show opens on the latest (the day's current hero).
+    assert featured.count("hero-slide") == 2
+    assert featured.index("2026-10-02-hero.webp") < \
+        featured.index("2026-10-02-hero-2.webp")
+    assert 'data-hero-start="1"' in featured
+    assert "data-hero-prev" in featured
+    assert "data-hero-next" in featured
+    assert "1 of 2" in featured
+    # Each slide carries its own note.
+    assert "Morning fog." in featured
+
+
+def test_gallery_thumbnails_link_to_the_full_size_image(built_with_remix):
+    page = (built_with_remix / "day" / "2026-10-02.html").read_text(
+        encoding="utf-8")
+    gallery = page[page.index("The day in pictures"):]
+    assert '<a href="../images/2026-10-02-hero.webp">' in gallery
+    assert '<a href="../images/2026-10-02-hero-2.webp">' in gallery
 
 
 def test_the_gallery_keeps_every_hero_version(built_with_remix):

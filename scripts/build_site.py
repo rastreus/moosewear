@@ -490,21 +490,22 @@ def dayline(f, root):
 
 
 def hero_section(f, root):
-    """The day's hero portrait, and the line of Norm's it answers.
+    """The day's hero portraits, as a slideshow, and Norm's line.
 
-    The featured portrait is the day's current hero: the latest
-    remix when the weather has changed the outfit, else the
-    morning's original. The credit always names the original's
+    Every version is a slide at full hero size — the morning's
+    original first, then each remix in order — so a continuation
+    never shrinks its predecessor to a gallery thumbnail. The
+    latest version is the opening slide (it is the day's current
+    hero); without JavaScript every slide simply stacks, each
+    still full-size. The credit always names the original's
     inspiration.
     """
     hero = f.get("hero")
     if not hero:
         return ""
-    current = hero
-    for remix in f.get("remixes") or []:
-        if remix.get("has_image"):
-            current = remix
-    if not current.get("has_image"):
+    versions = [v for v in [hero, *(f.get("remixes") or [])]
+                if v.get("has_image")]
+    if not versions:
         return ""
     insp = hero.get("inspiration")
     credit = ""
@@ -513,16 +514,29 @@ def hero_section(f, root):
     <blockquote>“{esc(insp['line'])}”</blockquote>
     <figcaption>After <a href="{esc(insp['url'])}">Norm, {esc(insp['source_date'])}</a></figcaption>
   </figure>"""
-    note = (f'<p class="hero-note">{esc(current["note"])}</p>'
-            if current.get("note") else "")
+    slides = []
+    for v in versions:
+        note = (f'<p class="hero-note">{esc(v["note"])}</p>'
+                if v.get("note") else "")
+        slides.append(f"""<figure class="hero-fig hero-slide">
+    <img src="{root}images/{v['file']}" width="1600" height="1600"
+         alt="{esc(v['title'])}" fetchpriority="high" decoding="async">
+    <figcaption class="hero-title-text">{esc(v['title'])}</figcaption>
+    {note}
+  </figure>""")
+    nav = ""
+    if len(versions) > 1:
+        nav = f"""<div class="hero-nav">
+    <button type="button" class="hero-btn" data-hero-prev aria-label="Previous hero image">‹</button>
+    <span class="hero-count" data-hero-count aria-live="polite">1 of {len(versions)}</span>
+    <button type="button" class="hero-btn" data-hero-next aria-label="Next hero image">›</button>
+  </div>"""
     return f"""<section class="hero" aria-labelledby="hero-title">
   <h2 class="section-title" id="hero-title">Today’s hero</h2>
-  <figure class="hero-fig">
-    <img src="{root}images/{current['file']}" width="1600" height="1600"
-         alt="{esc(current['title'])}" fetchpriority="high" decoding="async">
-    <figcaption class="hero-title-text">{esc(current['title'])}</figcaption>
-  </figure>
-  {note}
+  <div class="hero-show" data-hero-show data-hero-start="{len(versions) - 1}">
+  {''.join(slides)}
+  {nav}
+  </div>
   {credit}
 </section>"""
 
@@ -532,10 +546,13 @@ def gallery(f, root):
     items = []
 
     def add(file, caption, alt):
+        # The thumbnail links to the full-size image, so any
+        # picture in the day can be opened large on its own.
         items.append(
-            f'<li class="g-item"><img src="{root}images/{file}" width="900" '
+            f'<li class="g-item"><a href="{root}images/{file}">'
+            f'<img src="{root}images/{file}" width="900" '
             f'height="900" loading="lazy" decoding="async" alt="{esc(alt)}">'
-            f'<span class="g-cap">{esc(caption)}</span></li>')
+            f'</a><span class="g-cap">{esc(caption)}</span></li>')
 
     hero = f.get("hero")
     if hero and hero.get("has_image"):

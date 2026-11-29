@@ -495,6 +495,30 @@ def cmd_art_next_remix(args):
     return 0
 
 
+def _art_prompt(args, composer):
+    try:
+        manifest = anchor.load_manifest(_anchor_dir(args))
+    except anchor.AnchorError as exc:
+        print(str(exc))
+        return 4
+    problems = anchor.validate_manifest(manifest)
+    if problems:
+        for line in problems:
+            print(line)
+        return 4
+    print(composer(manifest["identity_spec"], args.scene,
+                   args.outfit or ""))
+    return 0
+
+
+def cmd_art_hero_prompt(args):
+    return _art_prompt(args, art.hero_prompt)
+
+
+def cmd_art_remix_prompt(args):
+    return _art_prompt(args, art.remix_prompt)
+
+
 def cmd_art_norm_line(args):
     found = art.find_inspiration(art.fetch_page, args.date,
                                  base=args.base_url, max_back=args.max_back)
@@ -642,6 +666,19 @@ def main(argv=None):
     art_common(p_ax)
     p_ax.add_argument("--date", required=True)
     p_ax.set_defaults(fn=cmd_art_next_remix)
+
+    for name, fn in (("hero-prompt", cmd_art_hero_prompt),
+                     ("remix-prompt", cmd_art_remix_prompt)):
+        p_hp = art_sub.add_parser(name)
+        art_common(p_hp)
+        p_hp.add_argument("--anchor-dir", default=None,
+                          help="anchor directory (default: anchor/ in "
+                               "the project root)")
+        p_hp.add_argument("--scene", required=True,
+                          help="the scene, in a sentence or two")
+        p_hp.add_argument("--outfit", default=None,
+                          help="the exact outfit Moose wears")
+        p_hp.set_defaults(fn=fn)
 
     p_an = art_sub.add_parser("norm-line")
     art_common(p_an)

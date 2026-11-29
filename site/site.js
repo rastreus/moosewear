@@ -15,6 +15,31 @@
     if (label.dataset.latest === today) label.textContent = "Today’s fit";
   }
 
+  // The day's hero versions, one full-size slide at a time.
+  // The latest version opens; ‹ › walk the sequence, so an
+  // original like "Music in the Puddle" stays viewable large
+  // beside its continuation. No-JS pages stack every slide.
+  for (const show of document.querySelectorAll("[data-hero-show]")) {
+    const slides = [...show.querySelectorAll(".hero-slide")];
+    if (slides.length < 2) continue;
+    const count = show.querySelector("[data-hero-count]");
+    let at = Math.min(Number(show.dataset.heroStart) || 0,
+                      slides.length - 1);
+    const render = () => {
+      slides.forEach((s, i) => { s.hidden = i !== at; });
+      if (count) count.textContent = `${at + 1} of ${slides.length}`;
+    };
+    show.querySelector("[data-hero-prev]")
+      ?.addEventListener("click", () => {
+        at = (at - 1 + slides.length) % slides.length; render();
+      });
+    show.querySelector("[data-hero-next]")
+      ?.addEventListener("click", () => {
+        at = (at + 1) % slides.length; render();
+      });
+    render();
+  }
+
   // ← → flip through days (or months).
   document.addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;

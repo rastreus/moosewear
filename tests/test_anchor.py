@@ -133,6 +133,9 @@ def test_dress_prompt_shape(tmp_path):
     assert manifest["identity_spec"] in prompt
     assert "only the clothing is new" in prompt
     assert prompt.endswith("Soft, warm, storybook style.")
+    # Hard image rules (2026-11-29): no animal features, no text.
+    assert "No ears, no antlers" in prompt
+    assert "No text, no words" in prompt
 
 
 def test_dress_prompt_without_context(tmp_path):
@@ -197,6 +200,27 @@ def test_regression_anchor_drift_2026_11_25_repo_anchor_holds():
     manifest = anchor.load_manifest(REPO_ANCHOR_DIR)
     assert manifest["established"] == "2026-11-25"
     assert manifest["image"] == "moose-canonical.jpg"
+
+
+def test_regression_no_antlers_2026_11_29_repo_spec_bans_animal_features():
+    """Named regression: no-antlers-2026-11-29.
+
+    Both of 2026-11-29's hero images gave Moose ears and antlers
+    that the canonical base does not have — the name "Moose" was
+    read as an animal form. The shipped spec must ban them by
+    name, and every prompt composer must carry the ban plus the
+    no-text rule (that day's remix also carried street signs, a
+    shopfront, and a weather board, all with words).
+    """
+    manifest = anchor.load_manifest(REPO_ANCHOR_DIR)
+    spec = manifest["identity_spec"]
+    for banned in ("no ears", "no antlers", "no horns",
+                   "no other animal features"):
+        assert banned in spec, banned
+    assert "Moose is a name, not an animal form" in spec
+    prompt = anchor.dress_prompt(manifest, "a sage hoodie")
+    assert anchor.NO_ANIMAL_FEATURES in prompt
+    assert anchor.NO_TEXT in prompt
 
 
 def test_regression_anchor_drift_2026_11_25_protocol_is_reset_first():

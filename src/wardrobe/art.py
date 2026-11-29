@@ -46,6 +46,48 @@ DEFAULT_IMAGES_DIR = PROJECT_ROOT / "images"
 NORM_BASE = "https://77smith-norm.github.io/norman-world"
 KINDS = ("hero", "remix", "art")
 
+# The hero/remix prompt composers carry the same hard image rules
+# as the dress composer (see wardrobe.anchor): no animal features
+# despite the name Moose, and no text anywhere in the image.
+# Imported here so the words can never drift between composers.
+from wardrobe.anchor import NO_ANIMAL_FEATURES, NO_TEXT  # noqa: E402
+
+
+def hero_prompt(identity_spec, scene, outfit=""):
+    """The one canonical hero instruction.
+
+    Deterministic, like dress_prompt: the identity clause is the
+    anchor manifest's spec verbatim, and the hard image rules are
+    always appended — a hero prompt retyped into a schedule would
+    drift, which is how 2026-11-29's heroes gained ears, antlers,
+    and background signage.
+    """
+    parts = ["One square painterly hero portrait of Moose, "
+             f"{identity_spec}."]
+    if outfit and outfit.strip():
+        parts.append(f"Moose wears exactly this outfit: "
+                     f"{outfit.strip().rstrip('.')}.")
+    parts.append(f"Scene: {scene.strip().rstrip('.')}.")
+    parts.append(NO_ANIMAL_FEATURES)
+    parts.append(NO_TEXT)
+    return " ".join(parts)
+
+
+def remix_prompt(identity_spec, scene, outfit=""):
+    """The one canonical remix instruction: the hero, reimagined."""
+    parts = ["One square image. Reimagine the referenced hero "
+             "scene, evolved: "
+             "the same world, a new composition, not the wearer "
+             "pasted into the old scene. Moose, "
+             f"{identity_spec}."]
+    if outfit and outfit.strip():
+        parts.append(f"Moose wears exactly this new outfit: "
+                     f"{outfit.strip().rstrip('.')}.")
+    parts.append(f"Scene as it now stands: {scene.strip().rstrip('.')}.")
+    parts.append(NO_ANIMAL_FEATURES)
+    parts.append(NO_TEXT)
+    return " ".join(parts)
+
 _ROMAN_STEPS = ((10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"))
 
 

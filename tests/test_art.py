@@ -28,6 +28,42 @@ def hero_meta(**over):
     return meta
 
 
+# ---------- prompt composers: no antlers, no text (2026-11-29) ----------
+
+SPEC = "a round cream plush body, no ears, no antlers"
+
+
+def test_hero_prompt_carries_spec_and_hard_rules():
+    prompt = art.hero_prompt(SPEC, "Rain over a shuttered storefront.",
+                             "a copper oilskin cape coat")
+    assert SPEC in prompt
+    assert "copper oilskin cape coat" in prompt
+    assert "Rain over a shuttered storefront." in prompt
+    assert "No ears, no antlers" in prompt
+    assert "No text, no words" in prompt
+    assert "street signs" in prompt  # the ban reaches the background
+    assert prompt == art.hero_prompt(SPEC, "Rain over a shuttered "
+                                           "storefront.",
+                                     "a copper oilskin cape coat")
+
+
+def test_remix_prompt_carries_spec_and_hard_rules():
+    prompt = art.remix_prompt(SPEC, "Showers arriving at 62F.",
+                              "a fair-isle sweater, no cape coat")
+    assert SPEC in prompt
+    assert "fair-isle sweater" in prompt
+    assert "No ears, no antlers" in prompt
+    assert "No text, no words" in prompt
+
+
+def test_cli_hero_prompt_uses_the_repo_anchor(capsys):
+    assert cli.main(["art", "hero-prompt", "--scene", "Fog and rain.",
+                     "--outfit", "a plaid scarf"]) == 0
+    out = capsys.readouterr().out
+    assert "no antlers" in out
+    assert "No text, no words" in out
+
+
 # ---------- naming & validation ----------
 
 def test_stem_for_names_each_kind():

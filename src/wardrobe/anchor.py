@@ -40,6 +40,22 @@ MANIFEST_NAME = "anchor.json"
 
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
+# Hard image rules (Russell, 2026-11-29). The name "Moose" kept
+# pulling animal features into hero renders — ears and antlers on
+# both of that day's heroes, neither of which the canonical base
+# has — and scene text (street signs, shopfronts, a weather board)
+# kept appearing in the background. Both are banned in every
+# generated image, dress, hero, and remix alike, and every prompt
+# composer in this project carries these clauses verbatim.
+NO_ANIMAL_FEATURES = (
+    "No ears, no antlers, no horns, and no other animal features: "
+    "the name Moose does not change the canonical form.")
+NO_TEXT = (
+    "No text, no words, no letters, no numbers, no signs, no "
+    "labels, no logos, and no writing of any kind anywhere in the "
+    "image, including the background, storefronts, street signs, "
+    "posters, clothing, and objects.")
+
 
 class AnchorError(Exception):
     """The anchor manifest cannot be loaded at all."""
@@ -139,5 +155,7 @@ def dress_prompt(manifest, outfit, context=""):
     parts.append(
         f"{name} himself stays exactly the same — "
         f"{manifest['identity_spec']} — only the clothing is new.")
+    parts.append(NO_ANIMAL_FEATURES)
+    parts.append(NO_TEXT)
     parts.append("Soft, warm, storybook style.")
     return " ".join(parts)
