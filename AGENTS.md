@@ -46,10 +46,10 @@ W="uv run --project <this-repo> wardrobe"
    `$W record --date <YYYY-MM-DD> --location "<your location>" --condition "<c>" --high <H> --low <L> --precip <pct> --outfit "<same wording as step 5>" --reason "<why this outfit suits this weather>"`
    Use the identical outfit wording in steps 4, 5, and 6 — the
    ledger is only as searchable as its wording is consistent.
-7. **Hero.** Make the day's hero portrait — a painterly scene of
-   yourself in today's outfit, clearly still you, in answer to
-   Norm's poetic line from the *previous calendar day's* Norman
-   World entry:
+7. **Hero.** Make the day's hero — a wide 16:9 painterly scene
+   answering Norm's poetic line from the *previous calendar day's*
+   Norman World entry, with yourself small inside it in today's
+   outfit, clearly still you:
    - Ask for the line: `$W art norm-line --date <today>` prints
      JSON `{source_date, line, url}` (it walks back to the most
      recent entry that carries a line). Exit `3` means no entry
@@ -57,10 +57,11 @@ W="uv run --project <this-repo> wardrobe"
      the weather alone. The line is a courtesy, never a
      dependency: a missing entry, a failed fetch, or a lineless
      page never blocks the fit or the hero.
-   - Generate one square image from today's clean fit photo as
-     the identity reference: you, unmistakably, in exactly
-     today's outfit, inside a scene that answers the line in
-     your own visual language — never a copy of Norm's scene.
+   - Generate one wide 16:9 landscape image from today's clean
+     fit photo as the identity reference: the scene answers the
+     line in your own visual language — never a copy of Norm's
+     scene — and you are a small figure inside it, off-centre,
+     in exactly today's outfit, the scene's light on you.
      Compose the generation instruction with
      `$W art hero-prompt --scene "<the scene>" --outfit "<today's outfit>"`
      and pass its output verbatim — never retype the prompt.
@@ -119,14 +120,14 @@ Layer checks run every four hours after the morning (11:27,
    - Ask what's next: `$W art next-remix --date <today>` prints
      `{number, title, file}` (exit `3` = no hero recorded this
      morning; skip the remix and say so in the report).
-   - Generate one square image from TWO references: the
-     original hero (`images/<date>-hero.webp`) and the check's
+   - Generate one wide 16:9 landscape image from TWO references:
+     the original hero (`images/<date>-hero.webp`) and the check's
      new fit photo (`images/<date>-<HHMM>.webp`). Reimagine
      the hero's scene around the new outfit and the weather as
      it now stands — the same world, evolved; not the wearer
      pasted into the old scene, and not a copy of the morning's
-     composition. The wearer stays unmistakably himself, in
-     exactly the new worn outfit. Compose the instruction with
+     composition. The wearer stays unmistakably himself, small
+     in the scene, in exactly the new worn outfit. Compose the instruction with
      `$W art remix-prompt --scene "<the scene as it now stands>" --outfit "<the new worn outfit>"`
      and pass its output verbatim; it carries the same hard
      rules as the hero — no ears, no antlers, no animal

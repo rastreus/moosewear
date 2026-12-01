@@ -7,7 +7,9 @@ the art sidecars in art/ (one JSON per artwork: the day's hero
 portrait and any later pieces, written by `wardrobe art record`),
 and writes a static site to _site/:
 
-  index.html        the latest fit, the latest month, the closet rail
+  index.html        the latest day's hero, then its fit, compact
+  calendar.html     the latest month's calendar, and every month
+  about.html        what this is, and how it is made
   <YYYY-MM>.html    one calendar page per month with fits
   day/<date>.html   one page per fit: big image, weather, outfit, why
   fits.json         the raw data, for anything that wants it
@@ -38,7 +40,6 @@ ASSETS = ROOT / "site"
 REPO_URL = "https://github.com/rastreus/moosewear"
 FONTS = ("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK"
          "@9..144,400..900,0..100,0..1&family=Nunito:wght@400..800&display=swap")
-RAIL_SIZE = 14
 
 
 def esc(s):
@@ -325,19 +326,43 @@ def calendar_grid(y, m, by_day, root):
             f'<ol class="cal" role="list">{"".join(cells)}</ol>')
 
 
-def rail(fits, root):
-    items = []
-    for f in reversed(fits[-RAIL_SIZE:]):
-        kind, pic = photo(f, root)
-        d = d_of(f)
-        items.append(
-            f'<li><a class="hanging" href="{root}day/{f["date"]}.html">'
-            f'<span class="sky sky-{kind}">{pic}</span>'
-            f'<span class="tag">{icon(kind)}<span>{d:%b} {d.day}</span>'
-            f'<span class="t">{f["high_f"]}°/{f["low_f"]}°</span></span></a></li>')
-    return f"""<section class="closet" aria-labelledby="closet-title">
-  <h2 class="section-title" id="closet-title">The closet</h2>
-  <ul class="rail" role="list">{''.join(items)}</ul>
+def tabs(root, current):
+    """The site's tabbed navigation, on every page.
+
+    Today is the latest hero and fit; Calendar is the months;
+    About is the short story. GitHub rides along as a plain link —
+    the source lives there, not here.
+    """
+    def tab(key, href, label):
+        if key == current:
+            return (f'<a class="tab is-active" href="{root}{href}" '
+                    f'aria-current="page">{label}</a>')
+        return f'<a class="tab" href="{root}{href}">{label}</a>'
+
+    return f"""<nav class="tabs" aria-label="Site">
+  {tab("today", "index.html", "Today")}
+  {tab("calendar", "calendar.html", "Calendar")}
+  {tab("about", "about.html", "About")}
+  <a class="tab tab-gh" href="{REPO_URL}">GitHub</a>
+</nav>"""
+
+
+def feature_compact(f, root):
+    """Today's fit, small: a thumbnail, the outfit, the weather.
+
+    The front page belongs to the hero; the fit rides beneath it
+    at rail height and links to its day page, where the full
+    feature — palette, reason, timeline — still lives.
+    """
+    kind, pic = photo(f, root)
+    d = d_of(f)
+    return f"""<section class="feature-compact" aria-label="Today’s fit">
+  <a class="sky sky-{kind}" href="{root}day/{f['date']}.html" aria-label="Open {long_date(d)}">{pic}</a>
+  <div class="fc-body">
+    <p class="eyebrow"><span data-latest="{f['date']}">Latest fit</span> · {long_date(d)}</p>
+    <p class="fit-text">{esc(f['outfit'])}</p>
+    {weather(f)}
+  </div>
 </section>"""
 
 
@@ -413,7 +438,7 @@ def month_name(key):
     return f"{calendar.month_name[m]} {y}"
 
 
-def month_page(key, fits, months, all_fits, root=""):
+def month_section(key, fits, months, root):
     y, m = (int(p) for p in key.split("-"))
     i = months.index(key)
     by_day = {d_of(f).day: f for f in fits}
@@ -424,14 +449,8 @@ def month_page(key, fits, months, all_fits, root=""):
                     f'aria-label="{month_name(months[j])}">{glyph}</a>')
         return f'<span aria-hidden="true">{glyph}</span>'
 
-    is_latest = key == months[-1]
     n = len(fits)
-    title = month_name(key)
-    body = f"""{masthead(all_fits, root)}
-<main>
-{feature(all_fits[-1], root) if is_latest else ''}
-{hero_section(all_fits[-1], root) if is_latest else ''}
-<section class="month" aria-labelledby="month-title">
+    return f"""<section class="month" aria-labelledby="month-title">
   <div class="month-head">
     <div>
       <h2 class="section-title" id="month-title">{calendar.month_name[m]} <span class="soft">{y}</span></h2>
@@ -440,14 +459,73 @@ def month_page(key, fits, months, all_fits, root=""):
     <nav class="month-nav" aria-label="Months">{nav(i - 1, 'prev', '‹')}{nav(i + 1, 'next', '›')}</nav>
   </div>
   {calendar_grid(y, m, by_day, root)}
-</section>
-{rail(all_fits, root)}
+</section>"""
+
+
+def month_page(key, fits, months, all_fits, root=""):
+    title = month_name(key)
+    body = f"""{masthead(all_fits, root)}
+{tabs(root, "calendar")}
+<main>
+{month_section(key, fits, months, root)}
 </main>"""
+    return layout(f"{title} · moosewear", body, root,
+                  description=f"Every fit worn in {title}.")
+
+
+def index_page(all_fits, root=""):
+    """The front page: the day's hero first, its fit beneath, small."""
     latest = all_fits[-1]
-    desc = (f"A daily weather fit, never repeated. Latest: {latest['outfit']}."
-            if is_latest else f"Every fit worn in {title}.")
-    page_title = "moosewear — the daily fit" if is_latest else f"{title} · moosewear"
-    return layout(page_title, body, root, description=desc)
+    body = f"""{masthead(all_fits, root)}
+{tabs(root, "today")}
+<main>
+{hero_section(latest, root)}
+{feature_compact(latest, root)}
+</main>"""
+    desc = f"A daily weather fit, never repeated. Latest: {latest['outfit']}."
+    return layout("moosewear — the daily fit", body, root, description=desc)
+
+
+def calendar_page(months, by_month, all_fits, root=""):
+    key = months[-1]
+    items = "".join(
+        f'<li><a href="{root}{k}.html">{month_name(k)}</a></li>'
+        for k in reversed(months))
+    body = f"""{masthead(all_fits, root)}
+{tabs(root, "calendar")}
+<main>
+{month_section(key, by_month[key], months, root)}
+<section class="months" aria-labelledby="months-title">
+  <h2 class="section-title" id="months-title">Every month</h2>
+  <ul class="month-list" role="list">{items}</ul>
+</section>
+</main>"""
+    return layout("Calendar · moosewear", body, root,
+                  description="Every day's fit, by month.")
+
+
+def about_page(all_fits, root=""):
+    body = f"""{masthead(all_fits, root)}
+{tabs(root, "about")}
+<main>
+<section class="about" aria-labelledby="about-title">
+  <h2 class="section-title" id="about-title">About</h2>
+  <p>moosewear is a daily ritual. Every morning, Moose checks the
+  weather in Medford, Oregon, picks an outfit for the day it
+  promises, and wears it. A fit never repeats: the ledger
+  remembers every one and refuses a second wearing.</p>
+  <p>Each day also gets a hero — a wide scene in the day's outfit,
+  made in answer to a line from
+  <a href="https://77smith-norm.github.io/norman-world">Norman World</a>,
+  Norm's daily entry. The poem is the subject; Moose is small
+  inside it, in the scene's own light.</p>
+  <p>The ledger is a small database kept by the wardrobe program,
+  and this site is generated from it. The code, the fits, and the
+  pictures live on <a href="{REPO_URL}">GitHub</a>.</p>
+</section>
+</main>"""
+    return layout("About · moosewear", body, root,
+                  description="What moosewear is, and how it is made.")
 
 
 EVENT_LABELS = {
@@ -519,7 +597,7 @@ def hero_section(f, root):
         note = (f'<p class="hero-note">{esc(v["note"])}</p>'
                 if v.get("note") else "")
         slides.append(f"""<figure class="hero-fig hero-slide">
-    <img src="{root}images/{v['file']}" width="1600" height="1600"
+    <img src="{root}images/{v['file']}" width="1600" height="900"
          alt="{esc(v['title'])}" fetchpriority="high" decoding="async">
     <figcaption class="hero-title-text">{esc(v['title'])}</figcaption>
     {note}
@@ -602,8 +680,9 @@ def day_page(f, prev_f, next_f, number):
                f'{link(prev_f, "prev", "Before")}{link(next_f, "next", "After")}</nav>')
     body = f"""<div class="topbar">
   {brand(root, small=True)}
-  <a class="pill-link" href="{root}{f['date'][:7]}.html">‹ Calendar</a>
+  <a class="pill-link" href="{root}calendar.html">‹ Calendar</a>
 </div>
+{tabs(root, "")}
 <main>
 <header class="day-head">
   <p class="eyebrow">No. {number} · {esc(f['location'])}</p>
@@ -715,8 +794,10 @@ def build(db, out, images=IMAGES, art_dir=ART):
     for key in months:
         page = month_page(key, by_month[key], months, fits)
         (out / f"{key}.html").write_text(page, encoding="utf-8")
-    (out / "index.html").write_text(
-        month_page(months[-1], by_month[months[-1]], months, fits), encoding="utf-8")
+    (out / "index.html").write_text(index_page(fits), encoding="utf-8")
+    (out / "calendar.html").write_text(
+        calendar_page(months, by_month, fits), encoding="utf-8")
+    (out / "about.html").write_text(about_page(fits), encoding="utf-8")
 
     for i, f in enumerate(fits):
         prev_f = fits[i - 1] if i > 0 else None

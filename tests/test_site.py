@@ -114,7 +114,8 @@ def test_streak_counts_back_from_latest():
 
 
 def test_build_writes_every_page(built):
-    for rel in ("index.html", "2026-09.html", "2026-10.html", "fits.json",
+    for rel in ("index.html", "calendar.html", "about.html",
+                "2026-09.html", "2026-10.html", "fits.json",
                 "assets/style.css", "assets/site.js",
                 "day/2026-09-30.html", "day/2026-10-01.html", "day/2026-10-02.html"):
         assert (built / rel).is_file(), rel
@@ -125,7 +126,34 @@ def test_months_link_to_each_other(built):
     octo = (built / "2026-10.html").read_text()
     assert 'href="2026-10.html" rel="next"' in sep
     assert 'href="2026-09.html" rel="prev"' in octo
-    assert (built / "index.html").read_text() == octo
+
+
+def test_calendar_page_carries_the_latest_month(built):
+    page = (built / "calendar.html").read_text(encoding="utf-8")
+    assert "October" in page and "2026-10-02.html" in page
+    assert 'href="2026-09.html"' in page  # the month index
+
+
+def test_no_page_has_a_closet(built):
+    # Russell removed The closet entirely (2026-11-30): the fits
+    # live on their day pages and in the calendar, nowhere else.
+    for path in built.rglob("*.html"):
+        assert "The closet" not in path.read_text(encoding="utf-8"), path
+
+
+def test_pages_carry_the_tabbed_nav(built):
+    for rel, active in (("index.html", "Today"), ("calendar.html", "Calendar"),
+                        ("about.html", "About")):
+        page = (built / rel).read_text(encoding="utf-8")
+        assert 'class="tabs"' in page, rel
+        assert f'aria-current="page">{active}<' in page, rel
+        assert 'href="https://github.com/rastreus/moosewear"' in page, rel
+
+
+def test_about_page_tells_the_short_story(built):
+    page = (built / "about.html").read_text(encoding="utf-8")
+    assert "daily ritual" in page
+    assert "Norman World" in page
 
 
 def test_outfit_text_is_escaped(built):
@@ -228,6 +256,15 @@ def test_index_features_the_latest_days_hero(built_with_art):
     page = (built_with_art / "index.html").read_text(encoding="utf-8")
     assert "Today’s hero" in page
     assert "2026-10-02-hero.webp" in page
+
+
+def test_index_puts_the_hero_first_and_the_fit_compact(built_with_art):
+    # The front page is the hero's (2026-11-30): it opens the page,
+    # and Today's Fit rides beneath it in the compact card, not the
+    # full feature.
+    page = (built_with_art / "index.html").read_text(encoding="utf-8")
+    assert page.index("Today’s hero") < page.index("feature-compact")
+    assert 'class="feature"' not in page
 
 
 def test_a_day_without_art_has_no_hero_or_gallery(built_with_art):

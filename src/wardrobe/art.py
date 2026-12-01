@@ -2,9 +2,10 @@
 
 Every fit day may carry art alongside its photos:
 
-  hero   one painterly portrait of the wearer in the day's outfit,
-         made in answer to the poetic line from Norm's Norman World
-         entry for the previous calendar day (see find_inspiration).
+  hero   one wide 16:9 painterly scene with the wearer small inside
+         it in the day's outfit, made in answer to the poetic line
+         from Norm's Norman World entry for the previous calendar
+         day (see find_inspiration).
          File: images/<date>-hero.webp — one per date, like the
          outfit itself.
   remix  when the weather changes the outfit mid-day, the hero is
@@ -53,6 +54,22 @@ KINDS = ("hero", "remix", "art")
 from wardrobe.anchor import NO_ANIMAL_FEATURES, NO_TEXT  # noqa: E402
 
 
+# The scene is the subject (Russell's direction, 2026-11-30, after
+# Norman World's portrait round 2): a wide 16:9 landscape, and the
+# wearer small inside it — a figure in a world, not a portrait with
+# a backdrop. Measured, the way Norm's gates measure: a small share
+# of the frame, off-centre, in the scene's own light.
+SCENE_FRAMING = (
+    "Compose a wide 16:9 landscape scene, painterly and dynamic, "
+    "with foreground, middle distance and far distance in layered "
+    "depth: the scene is the subject. Moose is small within it — "
+    "a minor figure no more than about one sixth of the frame's "
+    "height, placed off-centre, inside the scene's world and doing "
+    "something in it, the scene's own light falling on him. Never "
+    "a close-up, never centred, never larger than the scene "
+    "around him.")
+
+
 def hero_prompt(identity_spec, scene, outfit=""):
     """The one canonical hero instruction.
 
@@ -62,8 +79,8 @@ def hero_prompt(identity_spec, scene, outfit=""):
     drift, which is how 2026-11-29's heroes gained ears, antlers,
     and background signage.
     """
-    parts = ["One square painterly hero portrait of Moose, "
-             f"{identity_spec}."]
+    parts = ["One painterly hero scene of Moose, "
+             f"{identity_spec}.", SCENE_FRAMING]
     if outfit and outfit.strip():
         parts.append(f"Moose wears exactly this outfit: "
                      f"{outfit.strip().rstrip('.')}.")
@@ -75,11 +92,11 @@ def hero_prompt(identity_spec, scene, outfit=""):
 
 def remix_prompt(identity_spec, scene, outfit=""):
     """The one canonical remix instruction: the hero, reimagined."""
-    parts = ["One square image. Reimagine the referenced hero "
+    parts = ["Reimagine the referenced hero "
              "scene, evolved: "
              "the same world, a new composition, not the wearer "
              "pasted into the old scene. Moose, "
-             f"{identity_spec}."]
+             f"{identity_spec}.", SCENE_FRAMING]
     if outfit and outfit.strip():
         parts.append(f"Moose wears exactly this new outfit: "
                      f"{outfit.strip().rstrip('.')}.")

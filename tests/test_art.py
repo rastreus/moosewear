@@ -42,6 +42,12 @@ def test_hero_prompt_carries_spec_and_hard_rules():
     assert "No ears, no antlers" in prompt
     assert "No text, no words" in prompt
     assert "street signs" in prompt  # the ban reaches the background
+    # The scene is the subject (2026-11-30): wide 16:9 landscape,
+    # and the wearer small inside it, off-centre, in its light.
+    assert "16:9" in prompt
+    assert "one sixth of the frame's height" in prompt
+    assert "off-centre" in prompt
+    assert "the scene is the subject" in prompt
     assert prompt == art.hero_prompt(SPEC, "Rain over a shuttered "
                                            "storefront.",
                                      "a copper oilskin cape coat")
@@ -54,6 +60,8 @@ def test_remix_prompt_carries_spec_and_hard_rules():
     assert "fair-isle sweater" in prompt
     assert "No ears, no antlers" in prompt
     assert "No text, no words" in prompt
+    assert "16:9" in prompt  # remixes share the hero's wide framing
+    assert "one sixth of the frame's height" in prompt
 
 
 def test_cli_hero_prompt_uses_the_repo_anchor(capsys):
