@@ -431,6 +431,108 @@ def masthead(fits, root):
 </header>"""
 
 
+# ---------- The Everhalls: a one-off special page ----------
+
+EVERHALLS_DATE = "2026-12-01"
+EVERHALLS_SOURCE = ("https://x.com/glumlot_/status/2127133117890912366"
+                    "?a=6tHusu2-4QT-8CkLpI8&s=46")
+EVERHALLS_OUTFIT = (
+    "A lavender patchwork fleece vest — warped checkerboard on one "
+    "side, mustard plaid with moon and cloud patches on the other — "
+    "over a cream waffle top, a dusty-pink fuzzy scarf, grey baggy "
+    "pants with a plaid star patch, moon-and-star socks, brown boots.")
+EVERHALLS_SCENES = [
+    ("2026-12-01-everhalls-1.webp", "Arrival",
+     "Down the tongue-slide of the giant pink head, into the pool "
+     "garden, under a starfield disc in a daytime sky."),
+    ("2026-12-01-everhalls-2.webp", "Audience",
+     "Among the white birches and orange ceiling discs, the "
+     "star-creature rises dripping over the maze pool. Moose is on "
+     "the steps at the right edge, looking up."),
+    ("2026-12-01-everhalls-3.webp", "The Touch",
+     "In the pink-tiled corridor the halo comes apart overhead like "
+     "torn fabric, stars spilling through. The creature floats "
+     "toward the light; Moose is small on the tiles, hand raised."),
+    ("2026-12-01-everhalls-4.webp", "Departure",
+     "It takes the wizard, not Moose. From a black glossy shore, "
+     "tiny and left behind, he watches them reach the floating "
+     "disc-world among the ringed planets."),
+]
+EVERHALLS_FILES = [f for f, _, _ in EVERHALLS_SCENES] + [
+    "2026-12-01-everhalls-outfit.webp"]
+
+
+def everhalls_section(f, root):
+    """The link into the special page, on its day and on Today."""
+    if not f.get("everhalls"):
+        return ""
+    return f"""<section class="eh-banner" aria-labelledby="eh-banner-title">
+  <a class="eh-banner-media" href="{root}everhalls.html">
+    <img src="{root}images/{EVERHALLS_SCENES[0][0]}" width="1600" height="900"
+         alt="The giant pink head and its tongue-slide, with Moose tiny on it"
+         loading="lazy" decoding="async">
+  </a>
+  <div class="eh-banner-body">
+    <p class="eyebrow">Special · {long_date(d_of(f))}</p>
+    <h2 class="section-title" id="eh-banner-title">The Everhalls</h2>
+    <p>Four landscapes after GLUMLOT’s liminal weirdcore video.
+    Moose is in every scene — small, and not the subject.</p>
+    <p><a class="eh-banner-link" href="{root}everhalls.html">Enter the Everhalls</a></p>
+  </div>
+</section>"""
+
+
+def everhalls_page(all_fits, root=""):
+    scenes = "".join(f"""<section class="eh-scene" data-eh-scene id="scene-{i}">
+  <figure class="eh-fig">
+    <img src="{root}images/{file}" width="1600" height="900"
+         alt="{esc(title)} — a wide Everhalls landscape, Moose tiny inside it"
+         {"fetchpriority=\"high\"" if i == 1 else "loading=\"lazy\""} decoding="async">
+    <figcaption>
+      <p class="eh-scene-title"><span class="eh-num">{i}</span> {esc(title)}</p>
+      <p class="eh-scene-note">{esc(note)}</p>
+    </figcaption>
+  </figure>
+</section>""" for i, (file, title, note) in enumerate(EVERHALLS_SCENES, 1))
+    nav = "".join(
+        f'<a href="#scene-{i}">{esc(title)}</a>'
+        for i, (_, title, _) in enumerate(EVERHALLS_SCENES, 1))
+    body = f"""{masthead(all_fits, root)}
+{tabs(root, "")}
+<div class="eh-progress" data-eh-progress aria-hidden="true"></div>
+<main class="eh">
+<header class="eh-head">
+  <p class="eyebrow">A special page · December 1, 2026</p>
+  <h1 class="eh-title">The Everhalls</h1>
+  <p class="eh-lead">On December 1, Moose watched
+  <a href="{EVERHALLS_SOURCE}">“The Everhalls” by GLUMLOT</a> — two
+  minutes of liminal weirdcore: giant glossy heads, a star-creature,
+  a wizard whose halo comes apart. He dressed for it, then walked
+  the same halls in four landscapes of his own. He is in every
+  scene, about a sixth of the frame, off to one side. The place is
+  the subject.</p>
+  <p><a class="eh-source" href="{EVERHALLS_SOURCE}">Watch the original on X</a></p>
+  <nav class="eh-nav" aria-label="Scenes">{nav}</nav>
+</header>
+<section class="eh-outfit" aria-labelledby="eh-outfit-title">
+  <img src="{root}images/2026-12-01-everhalls-outfit.webp" width="900" height="900"
+       alt="Moose wearing the Everhalls outfit" loading="lazy" decoding="async">
+  <div>
+    <h2 class="section-title" id="eh-outfit-title">The outfit</h2>
+    <p>{esc(EVERHALLS_OUTFIT)}</p>
+    <p>Worn in every scene below.</p>
+  </div>
+</section>
+{scenes}
+<p class="eh-end">The halls keep going. Moose does not.</p>
+</main>"""
+    return layout("The Everhalls · moosewear", body, root,
+                  description="Four liminal weirdcore landscapes after "
+                              "GLUMLOT's The Everhalls, with Moose small "
+                              "inside every scene.",
+                  body_class="everhalls-page")
+
+
 # ---------- pages ----------
 
 def month_name(key):
@@ -481,6 +583,7 @@ def index_page(all_fits, root=""):
 <main>
 {hero_section(latest, root)}
 {feature_compact(latest, root)}
+{everhalls_section(latest, root)}
 </main>"""
     desc = f"A daily weather fit, never repeated. Latest: {latest['outfit']}."
     return layout("moosewear — the daily fit", body, root, description=desc)
@@ -690,6 +793,7 @@ def day_page(f, prev_f, next_f, number):
 </header>
 {feature(f, root, on_day=True)}
 {hero_section(f, root)}
+{everhalls_section(f, root)}
 {dayline(f, root)}
 {gallery(f, root)}
 {nav}
@@ -775,6 +879,8 @@ def build(db, out, images=IMAGES, art_dir=ART):
         f["hero"] = slot["hero"]
         f["remixes"] = slot["remixes"]
         f["artworks"] = slot["art"]
+        f["everhalls"] = f["date"] == EVERHALLS_DATE and all(
+            (images / name).is_file() for name in EVERHALLS_FILES)
         for ev in f["events"]:
             name = f"{ev['date']}-{ev['time'].replace(':', '')}.webp"
             ev["has_image"] = (images / name).is_file()
@@ -798,6 +904,9 @@ def build(db, out, images=IMAGES, art_dir=ART):
     (out / "calendar.html").write_text(
         calendar_page(months, by_month, fits), encoding="utf-8")
     (out / "about.html").write_text(about_page(fits), encoding="utf-8")
+    if any(f["everhalls"] for f in fits):
+        (out / "everhalls.html").write_text(
+            everhalls_page(fits), encoding="utf-8")
 
     for i, f in enumerate(fits):
         prev_f = fits[i - 1] if i > 0 else None
@@ -808,7 +917,8 @@ def build(db, out, images=IMAGES, art_dir=ART):
     public = []
     for f in fits:
         pf = {k: v for k, v in f.items()
-              if k not in ("has_image", "hero", "remixes", "artworks")}
+              if k not in ("has_image", "hero", "remixes", "artworks",
+                           "everhalls")}
         pf["events"] = [{k: v for k, v in ev.items() if k != "has_image"}
                         for ev in f["events"]]
         pf["hero"] = ({k: v for k, v in f["hero"].items()

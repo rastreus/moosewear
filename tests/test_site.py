@@ -391,3 +391,44 @@ def test_a_malformed_sidecar_never_breaks_the_build(tmp_path):
     site.build(db, out, images=images, art_dir=artdir)
     page = (out / "day" / "2026-10-02.html").read_text(encoding="utf-8")
     assert "Today’s hero" not in page
+
+
+# ---------- The Everhalls special page ----------
+
+@pytest.fixture()
+def built_with_everhalls(tmp_path):
+    db = tmp_path / "wardrobe.db"
+    images = tmp_path / "images"
+    images.mkdir()
+    with store.connect(db) as conn:
+        store.add_outfit(conn, entry(site.EVERHALLS_DATE, "Partly sunny"))
+    for name in site.EVERHALLS_FILES:
+        (images / name).write_bytes(b"RIFF")
+    (images / f"{site.EVERHALLS_DATE}.webp").write_bytes(b"RIFF")
+    out = tmp_path / "_site"
+    site.build(db, out, images=images)
+    return out
+
+
+def test_everhalls_page_carries_every_scene_and_the_source(built_with_everhalls):
+    page = (built_with_everhalls / "everhalls.html").read_text(encoding="utf-8")
+    for name in site.EVERHALLS_FILES:
+        assert name in page
+    for _, title, _ in site.EVERHALLS_SCENES:
+        assert title in page
+    assert site.EVERHALLS_SOURCE in page
+    assert "GLUMLOT" in page
+
+
+def test_everhalls_is_linked_from_its_day_and_from_today(built_with_everhalls):
+    day = (built_with_everhalls / "day" / f"{site.EVERHALLS_DATE}.html").read_text(
+        encoding="utf-8")
+    assert "../everhalls.html" in day
+    index = (built_with_everhalls / "index.html").read_text(encoding="utf-8")
+    assert 'href="everhalls.html"' in index
+
+
+def test_no_everhalls_page_without_its_images(built):
+    assert not (built / "everhalls.html").exists()
+    day = (built / "day" / "2026-10-02.html").read_text(encoding="utf-8")
+    assert "everhalls.html" not in day

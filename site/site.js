@@ -40,6 +40,33 @@
     render();
   }
 
+  // The Everhalls special page: a reading-progress bar across the
+  // top, and scenes that arrive as they scroll into view. Scenes
+  // are only armed (hidden) from here, so no-JS keeps them visible.
+  const ehBar = document.querySelector("[data-eh-progress]");
+  if (ehBar) {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      ehBar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    const scenes = document.querySelectorAll("[data-eh-scene]");
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-inview");
+            io.unobserve(e.target);
+          }
+        }
+      }, { threshold: 0.25 });
+      scenes.forEach((s) => { s.classList.add("eh-armed"); io.observe(s); });
+    } else {
+      scenes.forEach((s) => s.classList.add("is-inview"));
+    }
+  }
+
   // ← → flip through days (or months).
   document.addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
