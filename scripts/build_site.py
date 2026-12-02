@@ -462,6 +462,27 @@ EVERHALLS_FILES = [f for f, _, _ in EVERHALLS_SCENES] + [
     "2026-12-01-everhalls-outfit.webp"]
 
 
+# ---------- Aqua Splash: a one-off special page ----------
+
+AQUA_DATE = "2026-12-01"
+AQUA_SOURCE = ("https://www.pantone.com/color-of-the-year/2027"
+               "?utm_campaign=535956696-COY2027&utm_source=twitter"
+               "&utm_medium=social&utm_content=global_launch")
+AQUA_SCENES = [
+    ("2026-12-01-aqua-splash-1.webp", "The Long Pool",
+     "An aqua canal that is also a pool, running between pearl "
+     "deco towers to a vanishing point. Pearl spheres for buoys, "
+     "a holographic rainbow, and Moose at the left railing with "
+     "a cafecito, watching the water."),
+    ("2026-12-01-aqua-splash-2.webp", "The Flooded Lobby",
+     "The tide came into the grand lobby and nobody minded. "
+     "Mirror-still water, a pearl escalator, flamingos among the "
+     "columns — and Moose wading through with his sandals in "
+     "his hand, mid-errand."),
+]
+AQUA_FILES = [f for f, _, _ in AQUA_SCENES]
+
+
 def everhalls_section(f, root):
     """The link into the special page, on its day and on Today."""
     if not f.get("everhalls"):
@@ -533,6 +554,89 @@ def everhalls_page(all_fits, root=""):
                   body_class="everhalls-page")
 
 
+def aqua_section(f, root):
+    """The link into the Aqua Splash page, on its day and on Today."""
+    if not f.get("aqua"):
+        return ""
+    return f"""<section class="aqua-banner" aria-labelledby="aqua-banner-title">
+  <a class="aqua-banner-media" href="{root}aqua-splash.html">
+    <img src="{root}images/{AQUA_SCENES[0][0]}" width="1600" height="900"
+         alt="An endless aqua pool between pearl deco towers, Moose small at the railing"
+         loading="lazy" decoding="async">
+  </a>
+  <div class="aqua-banner-body">
+    <p class="eyebrow">Special · {long_date(d_of(f))}</p>
+    <h2 class="section-title" id="aqua-banner-title">Aqua Splash</h2>
+    <p>A tribute to Pantone’s Color of the Year 2027 — a pearl-holographic
+    Miami dreamscape, with Moose small inside it.</p>
+    <p><a class="aqua-banner-link" href="{root}aqua-splash.html">Step into the water</a></p>
+  </div>
+</section>"""
+
+
+def aqua_page(all_fits, root=""):
+    scenes = "".join(f"""<section class="aqua-scene" data-aqua-scene id="scene-{i}">
+  <figure class="aqua-fig" data-aqua-fig>
+    <img src="{root}images/{file}" width="1600" height="900"
+         alt="{esc(title)} — a pearl-holographic Miami dreamscape, Moose tiny inside it"
+         {"fetchpriority=\"high\"" if i == 1 else "loading=\"lazy\""} decoding="async">
+    <div class="aqua-holo" aria-hidden="true"></div>
+    <figcaption>
+      <p class="aqua-scene-title"><span class="aqua-num">{i}</span> {esc(title)}</p>
+      <p class="aqua-scene-note">{esc(note)}</p>
+    </figcaption>
+  </figure>
+</section>""" for i, (file, title, note) in enumerate(AQUA_SCENES, 1))
+    nav = "".join(
+        f'<a href="#scene-{i}">{esc(title)}</a>'
+        for i, (_, title, _) in enumerate(AQUA_SCENES, 1))
+    aqua_js = _version(ASSETS / "aqua.js")
+    body = f"""{masthead(all_fits, root)}
+{tabs(root, "")}
+<main class="aqua">
+<section class="aqua-hero" data-aqua-hero>
+  <canvas class="aqua-canvas" data-aqua-canvas aria-hidden="true"></canvas>
+  <div class="aqua-hero-copy">
+    <p class="eyebrow">A special page · December 1, 2026</p>
+    <h1 class="aqua-title">Aqua Splash</h1>
+    <p class="aqua-sub">PANTONE 14-4812 · Pantone Color of the Year 2027</p>
+  </div>
+</section>
+<p class="aqua-lead">Pantone named PANTONE 14-4812 Aqua Splash its
+Color of the Year 2027 — “a waterborne blue-green hue that revives
+and rejuvenates.” So Moose went to Miami to stand in it: a
+pearl-holographic dreamscape drawn live above, and two scenes
+below. He is in both, about a sixth of the frame, off to one
+side. The color is the subject.</p>
+<p><a class="aqua-source" href="{AQUA_SOURCE}">Pantone Color of the Year 2027 — the official page</a></p>
+<nav class="aqua-nav" aria-label="Scenes">{nav}</nav>
+{scenes}
+<section class="aqua-color" aria-labelledby="aqua-color-title">
+  <h2 class="section-title" id="aqua-color-title">The color</h2>
+  <blockquote class="aqua-quote">
+    <p>“A waterborne blue-green hue that revives and rejuvenates.”</p>
+    <cite>— Pantone, on PANTONE 14-4812 Aqua Splash</cite>
+  </blockquote>
+  <p>Pantone builds three palettes around it. The swatches are
+  this page’s reading of them — the names are Pantone’s.</p>
+  <ul class="aqua-swatches">
+    <li><span class="aqua-swatch aqua-swatch--splash"></span>Aqua Splash · 14-4812</li>
+    <li><span class="aqua-swatch aqua-swatch--space"></span>A Place in Space</li>
+    <li><span class="aqua-swatch aqua-swatch--pool"></span>Pool Party</li>
+    <li><span class="aqua-swatch aqua-swatch--feather"></span>Birds of a Feather</li>
+  </ul>
+</section>
+<p class="aqua-end">The water is fine. It is also everywhere.</p>
+</main>
+<script src="{root}assets/aqua.js?v={aqua_js}" defer></script>"""
+    return layout("Aqua Splash · moosewear", body, root,
+                  description="A tribute to PANTONE 14-4812 Aqua Splash, "
+                              "Pantone Color of the Year 2027: a live "
+                              "pearl-holographic Miami shader and two "
+                              "dreamscape scenes, with Moose small inside.",
+                  body_class="aqua-page")
+
+
 # ---------- pages ----------
 
 def month_name(key):
@@ -584,6 +688,7 @@ def index_page(all_fits, root=""):
 {hero_section(latest, root)}
 {feature_compact(latest, root)}
 {everhalls_section(latest, root)}
+{aqua_section(latest, root)}
 </main>"""
     desc = f"A daily weather fit, never repeated. Latest: {latest['outfit']}."
     return layout("moosewear — the daily fit", body, root, description=desc)
@@ -794,6 +899,7 @@ def day_page(f, prev_f, next_f, number):
 {feature(f, root, on_day=True)}
 {hero_section(f, root)}
 {everhalls_section(f, root)}
+{aqua_section(f, root)}
 {dayline(f, root)}
 {gallery(f, root)}
 {nav}
@@ -881,6 +987,8 @@ def build(db, out, images=IMAGES, art_dir=ART):
         f["artworks"] = slot["art"]
         f["everhalls"] = f["date"] == EVERHALLS_DATE and all(
             (images / name).is_file() for name in EVERHALLS_FILES)
+        f["aqua"] = f["date"] == AQUA_DATE and all(
+            (images / name).is_file() for name in AQUA_FILES)
         for ev in f["events"]:
             name = f"{ev['date']}-{ev['time'].replace(':', '')}.webp"
             ev["has_image"] = (images / name).is_file()
@@ -907,6 +1015,9 @@ def build(db, out, images=IMAGES, art_dir=ART):
     if any(f["everhalls"] for f in fits):
         (out / "everhalls.html").write_text(
             everhalls_page(fits), encoding="utf-8")
+    if any(f["aqua"] for f in fits):
+        (out / "aqua-splash.html").write_text(
+            aqua_page(fits), encoding="utf-8")
 
     for i, f in enumerate(fits):
         prev_f = fits[i - 1] if i > 0 else None
@@ -918,7 +1029,7 @@ def build(db, out, images=IMAGES, art_dir=ART):
     for f in fits:
         pf = {k: v for k, v in f.items()
               if k not in ("has_image", "hero", "remixes", "artworks",
-                           "everhalls")}
+                           "everhalls", "aqua")}
         pf["events"] = [{k: v for k, v in ev.items() if k != "has_image"}
                         for ev in f["events"]]
         pf["hero"] = ({k: v for k, v in f["hero"].items()

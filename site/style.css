@@ -904,3 +904,235 @@ img { max-width: 100%; display: block; }
     to { transform: scale(1.03); }
   }
 }
+
+/* ---------- Aqua Splash: a one-off special page ---------- */
+
+.aqua-page, .aqua-banner {
+  --aq: oklch(0.80 0.085 185);
+  --aq-deep: oklch(0.38 0.075 192);
+  --aq-pearl: oklch(0.97 0.018 95);
+  --aq-pink: oklch(0.86 0.07 350);
+  --aq-gold: oklch(0.89 0.08 85);
+  --aq-lav: oklch(0.86 0.06 295);
+}
+@media (prefers-color-scheme: dark) {
+  .aqua-page, .aqua-banner {
+    --aq: oklch(0.55 0.085 185);
+    --aq-deep: oklch(0.90 0.04 190);
+    --aq-pearl: oklch(0.30 0.03 200);
+  }
+}
+
+/* the banner that links in from the day page and Today */
+.aqua-banner {
+  margin: 34px 0 6px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: 28px;
+  background: linear-gradient(135deg, var(--aq), var(--aq-pearl) 70%, var(--aq-pink));
+  box-shadow: 0 0 0 1px oklch(0 0 0 / 0.06), 0 18px 40px -18px oklch(0 0 0 / 0.35);
+  color: var(--aq-deep);
+}
+.aqua-banner-media img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1);
+}
+.aqua-banner-body p { margin: 8px 0 0; max-width: 60ch; text-wrap: pretty; }
+.aqua-banner-link { font-weight: 800; }
+@media (hover: hover) and (pointer: fine) {
+  .aqua-banner-link:hover { text-decoration-thickness: 2px; }
+}
+@media (max-width: 640px) {
+  .aqua-banner { grid-template-columns: 1fr; }
+}
+
+/* the page itself */
+.aqua-page body, body.aqua-page {
+  background:
+    radial-gradient(1100px 480px at 10% -6%, var(--aq), transparent 62%),
+    radial-gradient(1000px 520px at 94% 4%, var(--aq-pink), transparent 60%),
+    var(--paper);
+}
+.aqua-hero {
+  position: relative;
+  margin-top: 14px;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px oklch(0 0 0 / 0.06), 0 24px 48px -22px oklch(0.25 0.08 190 / 0.5);
+  background: linear-gradient(180deg, oklch(0.82 0.08 185), oklch(0.97 0.02 95) 55%, oklch(0.75 0.09 190));
+}
+.aqua-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+@media (max-width: 640px) {
+  .aqua-canvas { aspect-ratio: 4 / 3; }
+}
+.aqua-hero-copy {
+  position: absolute;
+  left: 22px;
+  bottom: 18px;
+  max-width: 90%;
+  color: oklch(0.30 0.07 195);
+  text-shadow: 0 1px 14px oklch(1 0 0 / 0.55);
+  pointer-events: none;
+}
+.aqua-hero-copy .eyebrow { color: oklch(0.36 0.07 195); }
+.aqua-title {
+  margin: 4px 0 0;
+  font: 600 clamp(42px, 9vw, 76px)/1.02 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.aqua-sub {
+  margin: 8px 0 0;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.aqua-lead { margin: 22px 0 0; font-size: var(--t-lead); line-height: 1.45; max-width: 65ch; text-wrap: pretty; }
+.aqua-source {
+  display: inline-flex;
+  margin-top: 18px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--aq-deep);
+  color: var(--aq-pearl);
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 150ms ease-out;
+}
+.aqua-source:active { transform: scale(0.97); }
+.aqua-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+.aqua-nav a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: var(--t-small);
+  font-weight: 700;
+  text-decoration: none;
+}
+.aqua-scene { margin: 38px 0 0; scroll-margin-top: 18px; }
+.aqua-fig { margin: 0; position: relative; }
+.aqua-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1), 0 22px 44px -20px oklch(0 0 0 / 0.4);
+}
+/* the holographic foil: a sheen that follows the pointer */
+.aqua-holo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  pointer-events: none;
+  background:
+    radial-gradient(420px 300px at var(--hx, 50%) var(--hy, 50%),
+      oklch(1 0 0 / 0.34), transparent 65%),
+    linear-gradient(115deg,
+      oklch(0.85 0.09 350 / 0.16), oklch(0.88 0.09 85 / 0.16) 30%,
+      oklch(0.82 0.08 185 / 0.16) 55%, oklch(0.86 0.07 295 / 0.16) 80%);
+  mix-blend-mode: soft-light;
+}
+.aqua-fig figcaption { margin-top: 12px; }
+.aqua-scene-title { margin: 0; font: 600 var(--t-title)/1.2 var(--display); }
+.aqua-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--aq);
+  color: var(--aq-deep);
+  font: 800 var(--t-small)/1 var(--body);
+  vertical-align: 3px;
+}
+.aqua-scene-note { margin: 6px 0 0; color: var(--ink-soft); max-width: 65ch; text-wrap: pretty; }
+.aqua-color { margin: 44px 0 0; }
+.aqua-quote {
+  margin: 18px 0 0;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: linear-gradient(120deg, var(--aq), var(--aq-pearl) 75%, var(--aq-lav));
+  color: var(--aq-deep);
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.06);
+}
+.aqua-quote p {
+  margin: 0;
+  font: italic 600 var(--t-lead)/1.4 var(--display);
+  text-wrap: pretty;
+}
+.aqua-quote cite {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--t-small);
+  font-style: normal;
+  font-weight: 700;
+}
+.aqua-color > p { margin: 14px 0 0; max-width: 65ch; text-wrap: pretty; }
+.aqua-swatches {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.aqua-swatches li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+.aqua-swatch {
+  display: block;
+  height: 64px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.10);
+}
+.aqua-swatch--splash { background: linear-gradient(140deg, oklch(0.83 0.085 182), oklch(0.74 0.09 190)); }
+.aqua-swatch--space { background: linear-gradient(140deg, oklch(0.35 0.06 260), oklch(0.62 0.09 190) 70%, oklch(0.85 0.07 320)); }
+.aqua-swatch--pool { background: linear-gradient(140deg, oklch(0.80 0.09 185), oklch(0.87 0.10 95) 55%, oklch(0.84 0.09 20)); }
+.aqua-swatch--feather { background: linear-gradient(140deg, oklch(0.45 0.10 175), oklch(0.60 0.11 220) 55%, oklch(0.80 0.08 150)); }
+.aqua-end {
+  margin: 44px 0 10px;
+  font: italic 500 var(--t-lead)/1.4 var(--display);
+  text-align: center;
+}
+
+/* Motion is opt-in, same contract as the Everhalls scenes. */
+@media (prefers-reduced-motion: no-preference) {
+  .aqua-scene.aqua-armed { opacity: 0; transform: translateY(12px); }
+  .aqua-scene.aqua-armed.is-inview {
+    opacity: 1;
+    transform: none;
+    transition: opacity 250ms ease-out, transform 250ms ease-out;
+  }
+  .aqua-scene.is-inview .aqua-fig img { animation: aqua-drift 20s ease-in-out infinite alternate; }
+  @keyframes aqua-drift {
+    from { transform: scale(1); }
+    to { transform: scale(1.03); }
+  }
+}

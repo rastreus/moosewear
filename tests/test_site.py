@@ -432,3 +432,46 @@ def test_no_everhalls_page_without_its_images(built):
     assert not (built / "everhalls.html").exists()
     day = (built / "day" / "2026-10-02.html").read_text(encoding="utf-8")
     assert "everhalls.html" not in day
+
+
+# ---------- The Aqua Splash special page ----------
+
+@pytest.fixture()
+def built_with_aqua(tmp_path):
+    db = tmp_path / "wardrobe.db"
+    images = tmp_path / "images"
+    images.mkdir()
+    with store.connect(db) as conn:
+        store.add_outfit(conn, entry(site.AQUA_DATE, "Partly sunny"))
+    for name in site.AQUA_FILES:
+        (images / name).write_bytes(b"RIFF")
+    (images / f"{site.AQUA_DATE}.webp").write_bytes(b"RIFF")
+    out = tmp_path / "_site"
+    site.build(db, out, images=images)
+    return out
+
+
+def test_aqua_page_carries_every_scene_and_the_source(built_with_aqua):
+    page = (built_with_aqua / "aqua-splash.html").read_text(encoding="utf-8")
+    for name in site.AQUA_FILES:
+        assert name in page
+    for _, title, _ in site.AQUA_SCENES:
+        assert title in page
+    assert site.AQUA_SOURCE in page
+    assert "PANTONE 14-4812" in page
+    assert "aqua.js" in page
+    assert "data-aqua-canvas" in page
+
+
+def test_aqua_is_linked_from_its_day_and_from_today(built_with_aqua):
+    day = (built_with_aqua / "day" / f"{site.AQUA_DATE}.html").read_text(
+        encoding="utf-8")
+    assert "../aqua-splash.html" in day
+    index = (built_with_aqua / "index.html").read_text(encoding="utf-8")
+    assert 'href="aqua-splash.html"' in index
+
+
+def test_no_aqua_page_without_its_images(built):
+    assert not (built / "aqua-splash.html").exists()
+    day = (built / "day" / "2026-10-02.html").read_text(encoding="utf-8")
+    assert "aqua-splash.html" not in day
