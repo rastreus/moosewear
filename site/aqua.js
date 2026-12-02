@@ -118,7 +118,7 @@ void main() {
     float w2 = sin(p.x * 57.0 - t * 1.7 + p.y * 90.0);
     float sparkle = smoothstep(0.96, 1.0, w1 * w2) * 0.5;
     float glitter = exp(-abs(p.x - sunC.x) * 2.4) * smoothstep(0.75, 1.0, sin(p.y * 120.0 + w1 * 3.0 + t * 2.0)) * 0.35;
-    float sheenHue = hsv(fract(0.48 + p.x * 0.05 + t * 0.008 + u_pointer.x * 0.03), 0.35, 1.0);
+    vec3 sheenHue = hsv(fract(0.48 + p.x * 0.05 + t * 0.008 + u_pointer.x * 0.03), 0.35, 1.0);
     col = water + vec3(1.0, 0.98, 0.9) * (sparkle + glitter) + sheenHue * 0.05;
     col = mix(col, vec3(0.99, 0.96, 0.90), smoothstep(0.012, -0.012, abs(p.y - horizon)) * 0.5);
   }
@@ -168,12 +168,15 @@ void main() {
   }
   const vs = compile(gl.VERTEX_SHADER, VERT);
   const fs = compile(gl.FRAGMENT_SHADER, FRAG);
-  if (!vs || !fs) return;
+  if (!vs || !fs) { canvas.style.display = "none"; return; }
   const prog = gl.createProgram();
   gl.attachShader(prog, vs);
   gl.attachShader(prog, fs);
   gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    canvas.style.display = "none";
+    return;
+  }
   gl.useProgram(prog);
 
   const buf = gl.createBuffer();
