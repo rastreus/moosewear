@@ -148,6 +148,55 @@ img { max-width: 100%; display: block; }
 .pill-link:hover { transform: translateY(-1px); border-color: var(--accent); }
 .pill-link:active { transform: scale(.97); }
 
+/* ---------- tabs ---------- */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 26px;
+}
+.tab {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  font-weight: 700;
+  font-size: var(--t-small);
+  text-decoration: none;
+  transition: transform .15s ease-out, border-color .15s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab.is-active {
+  background: var(--ink);
+  border-color: transparent;
+  color: var(--paper);
+}
+.tab:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .tab.is-active:hover { border-color: transparent; }
+}
+
+/* ---------- Home ---------- */
+
+.home-lede {
+  margin: 0 0 26px;
+  max-width: 62ch;
+  font: italic 500 var(--t-lead)/1.45 var(--display);
+  text-wrap: pretty;
+}
+
+/* ---------- About ---------- */
+
+.about p { max-width: 68ch; text-wrap: pretty; }
+.section-sub {
+  font: 700 var(--t-lead)/1.3 var(--display);
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  margin: 26px 0 6px;
+  text-wrap: balance;
+}
+
 /* ---------- section headings ---------- */
 
 .section-title {
@@ -740,14 +789,14 @@ img { max-width: 100%; display: block; }
 /* ---------- The Everhalls: a one-off special page ----------
    Glossy liminal pastel, not the calendar's paper. Tokens are
    scoped to the page and the banner, in OKLCH, light and dark. */
-.everhalls-page, .eh-banner {
+.everhalls-page, .eh-banner, .sp--eh {
   --eh-pink: oklch(0.82 0.09 8);
   --eh-lav: oklch(0.78 0.07 295);
   --eh-deep: oklch(0.32 0.05 300);
   --eh-glow: oklch(0.9 0.06 30);
 }
 @media (prefers-color-scheme: dark) {
-  .everhalls-page, .eh-banner {
+  .everhalls-page, .eh-banner, .sp--eh {
     --eh-pink: oklch(0.55 0.09 8);
     --eh-lav: oklch(0.5 0.07 295);
     --eh-deep: oklch(0.88 0.03 300);
@@ -755,7 +804,7 @@ img { max-width: 100%; display: block; }
   }
 }
 
-/* the banner that links in from the day page and Today */
+/* the banner that links in from the day page and Home */
 .eh-banner {
   margin: 34px 0 6px;
   display: grid;
@@ -907,7 +956,7 @@ img { max-width: 100%; display: block; }
 
 /* ---------- Aqua Splash: a one-off special page ---------- */
 
-.aqua-page, .aqua-banner {
+.aqua-page, .aqua-banner, .sp--aqua {
   --aq: oklch(0.80 0.085 185);
   --aq-deep: oklch(0.38 0.075 192);
   --aq-pearl: oklch(0.97 0.018 95);
@@ -916,14 +965,14 @@ img { max-width: 100%; display: block; }
   --aq-lav: oklch(0.86 0.06 295);
 }
 @media (prefers-color-scheme: dark) {
-  .aqua-page, .aqua-banner {
+  .aqua-page, .aqua-banner, .sp--aqua {
     --aq: oklch(0.55 0.085 185);
     --aq-deep: oklch(0.90 0.04 190);
     --aq-pearl: oklch(0.30 0.03 200);
   }
 }
 
-/* the banner that links in from the day page and Today */
+/* the banner that links in from the day page and Home */
 .aqua-banner {
   margin: 34px 0 6px;
   display: grid;
@@ -1134,5 +1183,83 @@ img { max-width: 100%; display: block; }
   @keyframes aqua-drift {
     from { transform: scale(1); }
     to { transform: scale(1.03); }
+  }
+}
+
+/* ---------- Specials: the shelf of little worlds ---------- */
+
+/* Every special keeps its own accent world; the shelf just gives
+   them one home. A card is its special's banner, grown: same
+   gradient world, same ring, image radius 12 inside 16 of
+   padding inside the card's 28 — concentric, like the banners. */
+.specials-lede {
+  margin: 10px 0 0;
+  max-width: 62ch;
+  font-size: var(--t-lead);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.sp-grid { display: grid; gap: 24px; margin-top: 26px; }
+.sp-card {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: 28px;
+}
+.sp--eh {
+  background: linear-gradient(135deg, var(--eh-pink), var(--eh-lav));
+  box-shadow: 0 0 0 1px oklch(0 0 0 / 0.06), 0 18px 40px -18px oklch(0 0 0 / 0.35);
+  color: var(--eh-deep);
+}
+.sp--aqua {
+  background: linear-gradient(135deg, var(--aq), var(--aq-pearl) 70%, var(--aq-pink));
+  box-shadow: 0 0 0 1px oklch(0 0 0 / 0.06), 0 18px 40px -18px oklch(0 0 0 / 0.30);
+  color: var(--aq-deep);
+}
+.sp-card-media { display: block; border-radius: 12px; }
+.sp-card-media img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.10);
+}
+.sp-card .eyebrow { color: inherit; opacity: .72; }
+.sp-card-title {
+  font: 700 var(--t-title)/1.2 var(--display);
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  margin: 0;
+  text-wrap: balance;
+}
+.sp-card-title a { text-decoration: none; }
+.sp-card-blurb { margin: 8px 0 0; text-wrap: pretty; }
+.sp-card-links {
+  margin: 14px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-weight: 800;
+  font-size: var(--t-small);
+}
+.sp-card-links a { text-underline-offset: 3px; }
+.sp-card-cta { text-decoration: none; border-bottom: 2px solid currentColor; }
+.sp-empty { margin-top: 20px; color: var(--muted); }
+@media (max-width: 640px) {
+  .sp-card { grid-template-columns: 1fr; }
+}
+
+/* Cards arrive once, staggered, only when motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .sp-card {
+    animation: sp-in 250ms ease-out both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+  @keyframes sp-in {
+    from { opacity: 0; transform: translateY(6px) scale(.99); }
+    to { opacity: 1; transform: none; }
   }
 }

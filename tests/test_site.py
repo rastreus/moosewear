@@ -142,8 +142,8 @@ def test_no_page_has_a_closet(built):
 
 
 def test_pages_carry_the_tabbed_nav(built):
-    for rel, active in (("index.html", "Today"), ("calendar.html", "Calendar"),
-                        ("about.html", "About")):
+    for rel, active in (("index.html", "Home"), ("calendar.html", "Calendar"),
+                        ("specials.html", "Specials"), ("about.html", "About")):
         page = (built / rel).read_text(encoding="utf-8")
         assert 'class="tabs"' in page, rel
         assert f'aria-current="page">{active}<' in page, rel
@@ -152,8 +152,9 @@ def test_pages_carry_the_tabbed_nav(built):
 
 def test_about_page_tells_the_short_story(built):
     page = (built / "about.html").read_text(encoding="utf-8")
-    assert "daily ritual" in page
+    assert "Moose D’Amuse" in page
     assert "Norman World" in page
+    assert "Specials shelf" in page
 
 
 def test_outfit_text_is_escaped(built):
@@ -475,3 +476,64 @@ def test_no_aqua_page_without_its_images(built):
     assert not (built / "aqua-splash.html").exists()
     day = (built / "day" / "2026-10-02.html").read_text(encoding="utf-8")
     assert "aqua-splash.html" not in day
+
+
+# ---------- Specials: the registry and the shelf ----------
+
+def test_registry_entries_carry_their_scenes_and_card():
+    for sp in site.SPECIALS:
+        assert sp["card_image"] in sp["files"]
+        for name, _, _ in sp["scenes"]:
+            assert name in sp["files"]
+        assert sp["page"].endswith(".html")
+
+
+@pytest.fixture()
+def built_with_both_specials(tmp_path):
+    db = tmp_path / "wardrobe.db"
+    images = tmp_path / "images"
+    images.mkdir()
+    with store.connect(db) as conn:
+        store.add_outfit(conn, entry("2026-12-01", "Partly sunny"))
+    for sp in site.SPECIALS:
+        for name in sp["files"]:
+            (images / name).write_bytes(b"RIFF")
+    (images / "2026-12-01.webp").write_bytes(b"RIFF")
+    out = tmp_path / "_site"
+    site.build(db, out, images=images)
+    return out
+
+
+def test_shelf_collects_every_special_newest_first(built_with_both_specials):
+    shelf = (built_with_both_specials / "specials.html").read_text(
+        encoding="utf-8")
+    for n, sp in enumerate(site.SPECIALS, 1):
+        assert f"Special No. {n}" in shelf
+        assert sp["title"] in shelf
+        assert f'href="{sp["page"]}"' in shelf
+        assert f'href="day/{sp["date"]}.html"' in shelf
+    # Same date: the later special (No. 2) shelves above No. 1.
+    assert shelf.index("Special No. 2") < shelf.index("Special No. 1")
+
+
+def test_shelf_is_empty_but_present_without_special_images(built):
+    shelf = (built / "specials.html").read_text(encoding="utf-8")
+    assert "Nothing on the shelf yet." in shelf
+    for sp in site.SPECIALS:
+        assert sp["title"] not in shelf
+
+
+def test_special_pages_point_back_at_their_day(built_with_both_specials):
+    for sp in site.SPECIALS:
+        page = (built_with_both_specials / sp["page"]).read_text(
+            encoding="utf-8")
+        assert f'href="day/{sp["date"]}.html"' in page
+
+
+def test_tabs_name_home_and_specials(built):
+    index = (built / "index.html").read_text(encoding="utf-8")
+    assert ">Home</a>" in index
+    assert ">Today</a>" not in index
+    assert 'href="specials.html"' in index
+    shelf = (built / "specials.html").read_text(encoding="utf-8")
+    assert 'class="tab is-active" href="specials.html"' in shelf

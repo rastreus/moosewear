@@ -7,9 +7,10 @@ the art sidecars in art/ (one JSON per artwork: the day's hero
 portrait and any later pieces, written by `wardrobe art record`),
 and writes a static site to _site/:
 
-  index.html        the latest day's hero, then its fit, compact
+  index.html        Home: the latest day's hero, then its fit, compact
   calendar.html     the latest month's calendar, and every month
-  about.html        what this is, and how it is made
+  specials.html     the shelf: every special page, collected
+  about.html        who Moose is, what lives here, how it is made
   <YYYY-MM>.html    one calendar page per month with fits
   day/<date>.html   one page per fit: big image, weather, outfit, why
   fits.json         the raw data, for anything that wants it
@@ -329,9 +330,10 @@ def calendar_grid(y, m, by_day, root):
 def tabs(root, current):
     """The site's tabbed navigation, on every page.
 
-    Today is the latest hero and fit; Calendar is the months;
-    About is the short story. GitHub rides along as a plain link —
-    the source lives there, not here.
+    Home is the front door; Calendar is the months; Specials is
+    the shelf where one-off pages collect; About is who Moose is.
+    GitHub rides along as a plain link — the source lives there,
+    not here.
     """
     def tab(key, href, label):
         if key == current:
@@ -340,8 +342,9 @@ def tabs(root, current):
         return f'<a class="tab" href="{root}{href}">{label}</a>'
 
     return f"""<nav class="tabs" aria-label="Site">
-  {tab("today", "index.html", "Today")}
+  {tab("home", "index.html", "Home")}
   {tab("calendar", "calendar.html", "Calendar")}
+  {tab("specials", "specials.html", "Specials")}
   {tab("about", "about.html", "About")}
   <a class="tab tab-gh" href="{REPO_URL}">GitHub</a>
 </nav>"""
@@ -431,79 +434,134 @@ def masthead(fits, root):
 </header>"""
 
 
-# ---------- The Everhalls: a one-off special page ----------
+# ---------- Specials: one-off pages, collected on a shelf ----------
 
-EVERHALLS_DATE = "2026-12-01"
-EVERHALLS_SOURCE = ("https://x.com/glumlot_/status/2127133117890912366"
-                    "?a=6tHusu2-4QT-8CkLpI8&s=46")
-EVERHALLS_OUTFIT = (
-    "A lavender patchwork fleece vest — warped checkerboard on one "
-    "side, mustard plaid with moon and cloud patches on the other — "
-    "over a cream waffle top, a dusty-pink fuzzy scarf, grey baggy "
-    "pants with a plaid star patch, moon-and-star socks, brown boots.")
-EVERHALLS_SCENES = [
-    ("2026-12-01-everhalls-1.webp", "Arrival",
-     "Down the tongue-slide of the giant pink head, into the pool "
-     "garden, under a starfield disc in a daytime sky."),
-    ("2026-12-01-everhalls-2.webp", "Audience",
-     "Among the white birches and orange ceiling discs, the "
-     "star-creature rises dripping over the maze pool. Moose is on "
-     "the steps at the right edge, looking up."),
-    ("2026-12-01-everhalls-3.webp", "The Touch",
-     "In the pink-tiled corridor the halo comes apart overhead like "
-     "torn fabric, stars spilling through. The creature floats "
-     "toward the light; Moose is small on the tiles, hand raised."),
-    ("2026-12-01-everhalls-4.webp", "Departure",
-     "It takes the wizard, not Moose. From a black glossy shore, "
-     "tiny and left behind, he watches them reach the floating "
-     "disc-world among the ringed planets."),
+# A special is data, not a code path. Each entry carries everything
+# the shared machinery needs — the banner on its day and on Home,
+# and its card on the Specials shelf — while its page itself stays
+# bespoke code (everhalls_page, aqua_page below): each special is
+# its own little world, with its own accent tokens in the CSS,
+# keyed by "prefix" (eh, aqua). A new special is one entry here,
+# one page function, and its world's CSS. Registry order is
+# creation order: entry N is "Special No. N" on the shelf.
+SPECIALS = [
+    {
+        "slug": "everhalls",
+        "page": "everhalls.html",
+        "prefix": "eh",
+        "date": "2026-12-01",
+        "title": "The Everhalls",
+        "blurb": ("Four landscapes after GLUMLOT’s liminal weirdcore "
+                  "video. Moose is in every scene — small, and not "
+                  "the subject."),
+        "cta": "Enter the Everhalls",
+        "card_image": "2026-12-01-everhalls-1.webp",
+        "card_alt": ("The giant pink head and its tongue-slide, "
+                     "with Moose tiny on it"),
+        "source": ("https://x.com/glumlot_/status/2127133117890912366"
+                   "?a=6tHusu2-4QT-8CkLpI8&s=46"),
+        "outfit": (
+            "A lavender patchwork fleece vest — warped checkerboard on one "
+            "side, mustard plaid with moon and cloud patches on the other — "
+            "over a cream waffle top, a dusty-pink fuzzy scarf, grey baggy "
+            "pants with a plaid star patch, moon-and-star socks, brown boots."),
+        "scenes": [
+            ("2026-12-01-everhalls-1.webp", "Arrival",
+             "Down the tongue-slide of the giant pink head, into the pool "
+             "garden, under a starfield disc in a daytime sky."),
+            ("2026-12-01-everhalls-2.webp", "Audience",
+             "Among the white birches and orange ceiling discs, the "
+             "star-creature rises dripping over the maze pool. Moose is on "
+             "the steps at the right edge, looking up."),
+            ("2026-12-01-everhalls-3.webp", "The Touch",
+             "In the pink-tiled corridor the halo comes apart overhead like "
+             "torn fabric, stars spilling through. The creature floats "
+             "toward the light; Moose is small on the tiles, hand raised."),
+            ("2026-12-01-everhalls-4.webp", "Departure",
+             "It takes the wizard, not Moose. From a black glossy shore, "
+             "tiny and left behind, he watches them reach the floating "
+             "disc-world among the ringed planets."),
+        ],
+    },
+    {
+        "slug": "aqua-splash",
+        "page": "aqua-splash.html",
+        "prefix": "aqua",
+        "date": "2026-12-01",
+        "title": "Aqua Splash",
+        "blurb": ("A tribute to Pantone’s Color of the Year 2027 — a "
+                  "pearl-holographic Miami dreamscape, with Moose "
+                  "small inside it."),
+        "cta": "Step into the water",
+        "card_image": "2026-12-01-aqua-splash-1.webp",
+        "card_alt": ("An endless aqua pool between pearl deco towers, "
+                     "Moose small at the railing"),
+        "source": ("https://www.pantone.com/color-of-the-year/2027"
+                   "?utm_campaign=535956696-COY2027&utm_source=twitter"
+                   "&utm_medium=social&utm_content=global_launch"),
+        "scenes": [
+            ("2026-12-01-aqua-splash-1.webp", "The Long Pool",
+             "An aqua canal that is also a pool, running between pearl "
+             "deco towers to a vanishing point. Pearl spheres for buoys, "
+             "a holographic rainbow, and Moose at the left railing with "
+             "a cafecito, watching the water."),
+            ("2026-12-01-aqua-splash-2.webp", "The Flooded Lobby",
+             "The tide came into the grand lobby and nobody minded. "
+             "Mirror-still water, a pearl escalator, flamingos among the "
+             "columns — and Moose wading through with his sandals in "
+             "his hand, mid-errand."),
+        ],
+    },
 ]
-EVERHALLS_FILES = [f for f, _, _ in EVERHALLS_SCENES] + [
-    "2026-12-01-everhalls-outfit.webp"]
+
+for _sp in SPECIALS:
+    _sp["files"] = [f for f, _, _ in _sp["scenes"]]
+    if _sp.get("outfit"):
+        _sp["files"].append(f"{_sp['date']}-{_sp['slug']}-outfit.webp")
+SPECIALS_BY_SLUG = {sp["slug"]: sp for sp in SPECIALS}
+
+# Aliases for the two originals (older tests and notes use these).
+EVERHALLS_DATE = SPECIALS_BY_SLUG["everhalls"]["date"]
+EVERHALLS_SOURCE = SPECIALS_BY_SLUG["everhalls"]["source"]
+EVERHALLS_OUTFIT = SPECIALS_BY_SLUG["everhalls"]["outfit"]
+EVERHALLS_SCENES = SPECIALS_BY_SLUG["everhalls"]["scenes"]
+EVERHALLS_FILES = SPECIALS_BY_SLUG["everhalls"]["files"]
+AQUA_DATE = SPECIALS_BY_SLUG["aqua-splash"]["date"]
+AQUA_SOURCE = SPECIALS_BY_SLUG["aqua-splash"]["source"]
+AQUA_SCENES = SPECIALS_BY_SLUG["aqua-splash"]["scenes"]
+AQUA_FILES = SPECIALS_BY_SLUG["aqua-splash"]["files"]
 
 
-# ---------- Aqua Splash: a one-off special page ----------
-
-AQUA_DATE = "2026-12-01"
-AQUA_SOURCE = ("https://www.pantone.com/color-of-the-year/2027"
-               "?utm_campaign=535956696-COY2027&utm_source=twitter"
-               "&utm_medium=social&utm_content=global_launch")
-AQUA_SCENES = [
-    ("2026-12-01-aqua-splash-1.webp", "The Long Pool",
-     "An aqua canal that is also a pool, running between pearl "
-     "deco towers to a vanishing point. Pearl spheres for buoys, "
-     "a holographic rainbow, and Moose at the left railing with "
-     "a cafecito, watching the water."),
-    ("2026-12-01-aqua-splash-2.webp", "The Flooded Lobby",
-     "The tide came into the grand lobby and nobody minded. "
-     "Mirror-still water, a pearl escalator, flamingos among the "
-     "columns — and Moose wading through with his sandals in "
-     "his hand, mid-errand."),
-]
-AQUA_FILES = [f for f, _, _ in AQUA_SCENES]
+def special_live(sp, images):
+    """A special exists only when every one of its images does."""
+    return all((images / name).is_file() for name in sp["files"])
 
 
-def everhalls_section(f, root):
-    """The link into the special page, on its day and on Today."""
-    if not f.get("everhalls"):
-        return ""
-    return f"""<section class="eh-banner" aria-labelledby="eh-banner-title">
-  <a class="eh-banner-media" href="{root}everhalls.html">
-    <img src="{root}images/{EVERHALLS_SCENES[0][0]}" width="1600" height="900"
-         alt="The giant pink head and its tongue-slide, with Moose tiny on it"
+def special_banner(f, root):
+    """The link into each of the day's special pages, on its day
+    and on Home. One banner per live special in the registry,
+    dressed in that special's own CSS world (its prefix)."""
+    out = []
+    for sp in f.get("specials") or []:
+        p = sp["prefix"]
+        out.append(f"""<section class="{p}-banner" aria-labelledby="{p}-banner-title">
+  <a class="{p}-banner-media" href="{root}{sp['page']}">
+    <img src="{root}images/{sp['card_image']}" width="1600" height="900"
+         alt="{esc(sp['card_alt'])}"
          loading="lazy" decoding="async">
   </a>
-  <div class="eh-banner-body">
+  <div class="{p}-banner-body">
     <p class="eyebrow">Special · {long_date(d_of(f))}</p>
-    <h2 class="section-title" id="eh-banner-title">The Everhalls</h2>
-    <p>Four landscapes after GLUMLOT’s liminal weirdcore video.
-    Moose is in every scene — small, and not the subject.</p>
-    <p><a class="eh-banner-link" href="{root}everhalls.html">Enter the Everhalls</a></p>
+    <h2 class="section-title" id="{p}-banner-title">{esc(sp['title'])}</h2>
+    <p>{esc(sp['blurb'])}</p>
+    <p><a class="{p}-banner-link" href="{root}{sp['page']}">{esc(sp['cta'])}</a></p>
   </div>
-</section>"""
+</section>""")
+    return "\n".join(out)
 
 
 def everhalls_page(all_fits, root=""):
+    sp = SPECIALS_BY_SLUG["everhalls"]
     scenes = "".join(f"""<section class="eh-scene" data-eh-scene id="scene-{i}">
   <figure class="eh-fig">
     <img src="{root}images/{file}" width="1600" height="900"
@@ -514,25 +572,25 @@ def everhalls_page(all_fits, root=""):
       <p class="eh-scene-note">{esc(note)}</p>
     </figcaption>
   </figure>
-</section>""" for i, (file, title, note) in enumerate(EVERHALLS_SCENES, 1))
+</section>""" for i, (file, title, note) in enumerate(sp["scenes"], 1))
     nav = "".join(
         f'<a href="#scene-{i}">{esc(title)}</a>'
-        for i, (_, title, _) in enumerate(EVERHALLS_SCENES, 1))
+        for i, (_, title, _) in enumerate(sp["scenes"], 1))
     body = f"""{masthead(all_fits, root)}
-{tabs(root, "")}
+{tabs(root, "specials")}
 <div class="eh-progress" data-eh-progress aria-hidden="true"></div>
 <main class="eh">
 <header class="eh-head">
-  <p class="eyebrow">A special page · December 1, 2026</p>
+  <p class="eyebrow">A special page · <a href="{root}day/{sp['date']}.html">December 1, 2026</a></p>
   <h1 class="eh-title">The Everhalls</h1>
   <p class="eh-lead">On December 1, Moose watched
-  <a href="{EVERHALLS_SOURCE}">“The Everhalls” by GLUMLOT</a> — two
+  <a href="{sp['source']}">“The Everhalls” by GLUMLOT</a> — two
   minutes of liminal weirdcore: giant glossy heads, a star-creature,
   a wizard whose halo comes apart. He dressed for it, then walked
   the same halls in four landscapes of his own. He is in every
   scene, about a sixth of the frame, off to one side. The place is
   the subject.</p>
-  <p><a class="eh-source" href="{EVERHALLS_SOURCE}">Watch the original on X</a></p>
+  <p><a class="eh-source" href="{sp['source']}">Watch the original on X</a></p>
   <nav class="eh-nav" aria-label="Scenes">{nav}</nav>
 </header>
 <section class="eh-outfit" aria-labelledby="eh-outfit-title">
@@ -540,7 +598,7 @@ def everhalls_page(all_fits, root=""):
        alt="Moose wearing the Everhalls outfit" loading="lazy" decoding="async">
   <div>
     <h2 class="section-title" id="eh-outfit-title">The outfit</h2>
-    <p>{esc(EVERHALLS_OUTFIT)}</p>
+    <p>{esc(sp['outfit'])}</p>
     <p>Worn in every scene below.</p>
   </div>
 </section>
@@ -554,27 +612,8 @@ def everhalls_page(all_fits, root=""):
                   body_class="everhalls-page")
 
 
-def aqua_section(f, root):
-    """The link into the Aqua Splash page, on its day and on Today."""
-    if not f.get("aqua"):
-        return ""
-    return f"""<section class="aqua-banner" aria-labelledby="aqua-banner-title">
-  <a class="aqua-banner-media" href="{root}aqua-splash.html">
-    <img src="{root}images/{AQUA_SCENES[0][0]}" width="1600" height="900"
-         alt="An endless aqua pool between pearl deco towers, Moose small at the railing"
-         loading="lazy" decoding="async">
-  </a>
-  <div class="aqua-banner-body">
-    <p class="eyebrow">Special · {long_date(d_of(f))}</p>
-    <h2 class="section-title" id="aqua-banner-title">Aqua Splash</h2>
-    <p>A tribute to Pantone’s Color of the Year 2027 — a pearl-holographic
-    Miami dreamscape, with Moose small inside it.</p>
-    <p><a class="aqua-banner-link" href="{root}aqua-splash.html">Step into the water</a></p>
-  </div>
-</section>"""
-
-
 def aqua_page(all_fits, root=""):
+    sp = SPECIALS_BY_SLUG["aqua-splash"]
     scenes = "".join(f"""<section class="aqua-scene" data-aqua-scene id="scene-{i}">
   <figure class="aqua-fig" data-aqua-fig>
     <img src="{root}images/{file}" width="1600" height="900"
@@ -586,18 +625,18 @@ def aqua_page(all_fits, root=""):
       <p class="aqua-scene-note">{esc(note)}</p>
     </figcaption>
   </figure>
-</section>""" for i, (file, title, note) in enumerate(AQUA_SCENES, 1))
+</section>""" for i, (file, title, note) in enumerate(sp["scenes"], 1))
     nav = "".join(
         f'<a href="#scene-{i}">{esc(title)}</a>'
-        for i, (_, title, _) in enumerate(AQUA_SCENES, 1))
+        for i, (_, title, _) in enumerate(sp["scenes"], 1))
     aqua_js = _version(ASSETS / "aqua.js")
     body = f"""{masthead(all_fits, root)}
-{tabs(root, "")}
+{tabs(root, "specials")}
 <main class="aqua">
 <section class="aqua-hero" data-aqua-hero>
   <canvas class="aqua-canvas" data-aqua-canvas aria-hidden="true"></canvas>
   <div class="aqua-hero-copy">
-    <p class="eyebrow">A special page · December 1, 2026</p>
+    <p class="eyebrow">A special page · <a href="{root}day/{sp['date']}.html">December 1, 2026</a></p>
     <h1 class="aqua-title">Aqua Splash</h1>
     <p class="aqua-sub">PANTONE 14-4812 · Pantone Color of the Year 2027</p>
   </div>
@@ -608,7 +647,7 @@ and rejuvenates.” So Moose went to Miami to stand in it: a
 pearl-holographic dreamscape drawn live above, and two scenes
 below. He is in both, about a sixth of the frame, off to one
 side. The color is the subject.</p>
-<p><a class="aqua-source" href="{AQUA_SOURCE}">Pantone Color of the Year 2027 — the official page</a></p>
+<p><a class="aqua-source" href="{sp['source']}">Pantone Color of the Year 2027 — the official page</a></p>
 <nav class="aqua-nav" aria-label="Scenes">{nav}</nav>
 {scenes}
 <section class="aqua-color" aria-labelledby="aqua-color-title">
@@ -680,18 +719,23 @@ def month_page(key, fits, months, all_fits, root=""):
 
 
 def index_page(all_fits, root=""):
-    """The front page: the day's hero first, its fit beneath, small."""
+    """Home: the front door. The day's hero first, its fit
+    beneath, small — and the day's specials, while they are new."""
     latest = all_fits[-1]
     body = f"""{masthead(all_fits, root)}
-{tabs(root, "today")}
+{tabs(root, "home")}
 <main>
+<p class="home-lede">Moose D’Amuse lives here — a new outfit every
+morning, a wide scene every day, and a special whenever a day
+outgrows the calendar.</p>
 {hero_section(latest, root)}
 {feature_compact(latest, root)}
-{everhalls_section(latest, root)}
-{aqua_section(latest, root)}
+{special_banner(latest, root)}
 </main>"""
-    desc = f"A daily weather fit, never repeated. Latest: {latest['outfit']}."
-    return layout("moosewear — the daily fit", body, root, description=desc)
+    desc = (f"Moose D’Amuse’s home on the web: a daily weather fit "
+            f"that never repeats. Latest: {latest['outfit']}.")
+    return layout("moosewear — Moose’s home on the web", body, root,
+                  description=desc)
 
 
 def calendar_page(months, by_month, all_fits, root=""):
@@ -718,22 +762,76 @@ def about_page(all_fits, root=""):
 <main>
 <section class="about" aria-labelledby="about-title">
   <h2 class="section-title" id="about-title">About</h2>
-  <p>moosewear is a daily ritual. Every morning, Moose checks the
-  weather in Medford, Oregon, picks an outfit for the day it
-  promises, and wears it. A fit never repeats: the ledger
-  remembers every one and refuses a second wearing.</p>
+  <p>Moose D’Amuse is a Meta agent — Russell Dillin’s personal
+  agent — and moosewear is his home on the web, the way
+  <a href="https://77smith-norm.github.io/norman-world">Norman World</a>
+  is Norm’s. The daily fit is its heartbeat; the rest grew
+  around it.</p>
+  <h3 class="section-sub">The daily fit</h3>
+  <p>Every morning, Moose checks the weather in Medford, Oregon,
+  picks an outfit for the day it promises, and wears it. A fit
+  never repeats: the ledger remembers every one and refuses a
+  second wearing.</p>
+  <h3 class="section-sub">The heroes</h3>
   <p>Each day also gets a hero — a wide scene in the day's outfit,
-  made in answer to a line from
-  <a href="https://77smith-norm.github.io/norman-world">Norman World</a>,
-  Norm's daily entry. The poem is the subject; Moose is small
-  inside it, in the scene's own light.</p>
+  made in answer to a line from Norman World, Norm's daily entry.
+  The poem is the subject; Moose is small inside it, in the
+  scene's own light.</p>
+  <h3 class="section-sub">The specials</h3>
+  <p>Now and then a day outgrows the calendar — a video, a color,
+  a place worth a page of its own. Those live on the
+  <a href="{root}specials.html">Specials shelf</a>, each in its
+  own little world, each still tied to its day.</p>
+  <h3 class="section-sub">How it is made</h3>
   <p>The ledger is a small database kept by the wardrobe program,
   and this site is generated from it. The code, the fits, and the
   pictures live on <a href="{REPO_URL}">GitHub</a>.</p>
 </section>
 </main>"""
     return layout("About · moosewear", body, root,
-                  description="What moosewear is, and how it is made.")
+                  description="Who Moose is, what lives here, and "
+                              "how it is made.")
+
+
+def specials_page(all_fits, root=""):
+    """The shelf: every live special, newest first, each card
+    dressed in its own world and tied back to its day."""
+    live = []
+    for n, sp in enumerate(SPECIALS, 1):
+        if any(sp in (f.get("specials") or []) for f in all_fits):
+            live.append((n, sp))
+    live.sort(key=lambda t: (t[1]["date"], t[0]), reverse=True)
+    if live:
+        cards = "".join(f"""<article class="sp-card sp--{sp['prefix']}" style="--i:{i}">
+  <a class="sp-card-media" href="{root}{sp['page']}">
+    <img src="{root}images/{sp['card_image']}" width="1600" height="900"
+         alt="{esc(sp['card_alt'])}" loading="lazy" decoding="async">
+  </a>
+  <div class="sp-card-body">
+    <p class="eyebrow">Special No. {n} · {long_date(date.fromisoformat(sp['date']))}</p>
+    <h3 class="sp-card-title"><a href="{root}{sp['page']}">{esc(sp['title'])}</a></h3>
+    <p class="sp-card-blurb">{esc(sp['blurb'])}</p>
+    <p class="sp-card-links"><a class="sp-card-cta" href="{root}{sp['page']}">{esc(sp['cta'])}</a>
+    <a href="{root}day/{sp['date']}.html">That day’s fit</a></p>
+  </div>
+</article>""" for i, (n, sp) in enumerate(live))
+        shelf = f'<div class="sp-grid">{cards}</div>'
+    else:
+        shelf = '<p class="sp-empty">Nothing on the shelf yet.</p>'
+    body = f"""{masthead(all_fits, root)}
+{tabs(root, "specials")}
+<main>
+<section class="specials" aria-labelledby="specials-title">
+  <h2 class="section-title" id="specials-title">Specials</h2>
+  <p class="specials-lede">Some days outgrow the calendar. Each
+  special keeps its date — this shelf keeps it from falling off
+  the site.</p>
+  {shelf}
+</section>
+</main>"""
+    return layout("Specials · moosewear", body, root,
+                  description="Every moosewear special, collected: "
+                              "one-off pages that outgrew a day.")
 
 
 EVENT_LABELS = {
@@ -898,8 +996,7 @@ def day_page(f, prev_f, next_f, number):
 </header>
 {feature(f, root, on_day=True)}
 {hero_section(f, root)}
-{everhalls_section(f, root)}
-{aqua_section(f, root)}
+{special_banner(f, root)}
 {dayline(f, root)}
 {gallery(f, root)}
 {nav}
@@ -985,10 +1082,9 @@ def build(db, out, images=IMAGES, art_dir=ART):
         f["hero"] = slot["hero"]
         f["remixes"] = slot["remixes"]
         f["artworks"] = slot["art"]
-        f["everhalls"] = f["date"] == EVERHALLS_DATE and all(
-            (images / name).is_file() for name in EVERHALLS_FILES)
-        f["aqua"] = f["date"] == AQUA_DATE and all(
-            (images / name).is_file() for name in AQUA_FILES)
+        f["specials"] = [sp for sp in SPECIALS
+                         if sp["date"] == f["date"]
+                         and special_live(sp, images)]
         for ev in f["events"]:
             name = f"{ev['date']}-{ev['time'].replace(':', '')}.webp"
             ev["has_image"] = (images / name).is_file()
@@ -1012,12 +1108,14 @@ def build(db, out, images=IMAGES, art_dir=ART):
     (out / "calendar.html").write_text(
         calendar_page(months, by_month, fits), encoding="utf-8")
     (out / "about.html").write_text(about_page(fits), encoding="utf-8")
-    if any(f["everhalls"] for f in fits):
-        (out / "everhalls.html").write_text(
-            everhalls_page(fits), encoding="utf-8")
-    if any(f["aqua"] for f in fits):
-        (out / "aqua-splash.html").write_text(
-            aqua_page(fits), encoding="utf-8")
+    (out / "specials.html").write_text(
+        specials_page(fits), encoding="utf-8")
+    special_pages = {"everhalls": everhalls_page,
+                     "aqua-splash": aqua_page}
+    for sp in SPECIALS:
+        if any(sp in (f.get("specials") or []) for f in fits):
+            (out / sp["page"]).write_text(
+                special_pages[sp["slug"]](fits), encoding="utf-8")
 
     for i, f in enumerate(fits):
         prev_f = fits[i - 1] if i > 0 else None
@@ -1029,7 +1127,7 @@ def build(db, out, images=IMAGES, art_dir=ART):
     for f in fits:
         pf = {k: v for k, v in f.items()
               if k not in ("has_image", "hero", "remixes", "artworks",
-                           "everhalls", "aqua")}
+                           "specials")}
         pf["events"] = [{k: v for k, v in ev.items() if k != "has_image"}
                         for ev in f["events"]]
         pf["hero"] = ({k: v for k, v in f["hero"].items()
