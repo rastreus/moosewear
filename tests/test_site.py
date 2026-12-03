@@ -478,6 +478,52 @@ def test_no_aqua_page_without_its_images(built):
     assert "aqua-splash.html" not in day
 
 
+# ---------- The Unmaking special page ----------
+
+@pytest.fixture()
+def built_with_unmaking(tmp_path):
+    db = tmp_path / "wardrobe.db"
+    images = tmp_path / "images"
+    images.mkdir()
+    with store.connect(db) as conn:
+        store.add_outfit(conn, entry(site.UNMAKING_DATE, "Partly sunny"))
+    for name in site.UNMAKING_FILES:
+        (images / name).write_bytes(b"RIFF")
+    (images / f"{site.UNMAKING_DATE}.webp").write_bytes(b"RIFF")
+    out = tmp_path / "_site"
+    site.build(db, out, images=images)
+    return out
+
+
+def test_unmaking_page_carries_every_scene_source_and_dialogue(built_with_unmaking):
+    page = (built_with_unmaking / "unmaking.html").read_text(encoding="utf-8")
+    for name in site.UNMAKING_FILES:
+        assert name in page
+    for _, title, _ in site.UNMAKING_SCENES:
+        assert title in page
+    assert site.UNMAKING_SOURCE in page
+    assert "GLUMLOT" in page
+    for line in ("Ascend or descend. You must decide.",
+                 "Is it cold up there?",
+                 "Only for a moment.",
+                 "Then, I shall ascend."):
+        assert line in page
+
+
+def test_unmaking_is_linked_from_its_day_and_from_today(built_with_unmaking):
+    day = (built_with_unmaking / "day" / f"{site.UNMAKING_DATE}.html").read_text(
+        encoding="utf-8")
+    assert "../unmaking.html" in day
+    index = (built_with_unmaking / "index.html").read_text(encoding="utf-8")
+    assert 'href="unmaking.html"' in index
+
+
+def test_no_unmaking_page_without_its_images(built):
+    assert not (built / "unmaking.html").exists()
+    day = (built / "day" / "2026-10-02.html").read_text(encoding="utf-8")
+    assert "unmaking.html" not in day
+
+
 # ---------- Specials: the registry and the shelf ----------
 
 def test_registry_entries_carry_their_scenes_and_card():
@@ -495,10 +541,12 @@ def built_with_both_specials(tmp_path):
     images.mkdir()
     with store.connect(db) as conn:
         store.add_outfit(conn, entry("2026-12-01", "Partly sunny"))
+        store.add_outfit(conn, entry(site.UNMAKING_DATE, "Partly sunny"))
     for sp in site.SPECIALS:
         for name in sp["files"]:
             (images / name).write_bytes(b"RIFF")
     (images / "2026-12-01.webp").write_bytes(b"RIFF")
+    (images / f"{site.UNMAKING_DATE}.webp").write_bytes(b"RIFF")
     out = tmp_path / "_site"
     site.build(db, out, images=images)
     return out

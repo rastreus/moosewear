@@ -67,6 +67,32 @@
     }
   }
 
+  // The Unmaking special page: same contract as Everhalls — a
+  // reading-progress bar, scenes armed hidden only from here.
+  const umBar = document.querySelector("[data-um-progress]");
+  if (umBar) {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      umBar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    const scenes = document.querySelectorAll("[data-um-scene]");
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-inview");
+            io.unobserve(e.target);
+          }
+        }
+      }, { threshold: 0.25 });
+      scenes.forEach((s) => { s.classList.add("um-armed"); io.observe(s); });
+    } else {
+      scenes.forEach((s) => s.classList.add("is-inview"));
+    }
+  }
+
   // ← → flip through days (or months).
   document.addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;

@@ -954,6 +954,182 @@ img { max-width: 100%; display: block; }
   }
 }
 
+/* ---------- Unmaking: a one-off special page ----------
+   Blue tile, white patient, red for everything that acts.
+   Tokens scoped to the page and the banner, OKLCH, both themes. */
+.unmaking-page, .um-banner, .sp--um {
+  --um-tile: oklch(0.82 0.045 232);
+  --um-tile-deep: oklch(0.62 0.06 232);
+  --um-red: oklch(0.52 0.19 25);
+  --um-deep: oklch(0.28 0.04 240);
+}
+@media (prefers-color-scheme: dark) {
+  .unmaking-page, .um-banner, .sp--um {
+    --um-tile: oklch(0.42 0.05 232);
+    --um-tile-deep: oklch(0.55 0.06 232);
+    --um-red: oklch(0.62 0.17 25);
+    --um-deep: oklch(0.9 0.02 240);
+  }
+}
+.um-banner {
+  margin: 34px 0 6px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: 28px;
+  background: linear-gradient(135deg, var(--um-tile), var(--um-tile-deep));
+  box-shadow: 0 0 0 1px oklch(0 0 0 / 0.06), 0 18px 40px -18px oklch(0 0 0 / 0.35);
+  color: var(--um-deep);
+}
+.um-banner-media img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1);
+}
+.um-banner-body p { margin: 8px 0 0; max-width: 60ch; text-wrap: pretty; }
+.um-banner-link { font-weight: 800; color: var(--um-red); }
+@media (max-width: 640px) {
+  .um-banner { grid-template-columns: 1fr; }
+}
+.unmaking-page body, body.unmaking-page {
+  background:
+    radial-gradient(1100px 480px at 12% -6%, var(--um-tile), transparent 62%),
+    radial-gradient(900px 500px at 92% 4%, var(--um-red), transparent 70%),
+    var(--paper);
+}
+.um-progress {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--um-tile-deep), var(--um-red));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  z-index: 10;
+}
+.um-head { padding: 10px 0 8px; }
+.um-title {
+  margin: 6px 0 0;
+  font: 600 clamp(40px, 9vw, 72px)/1.05 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.um-lead { margin: 16px 0 0; font-size: var(--t-lead); line-height: 1.45; max-width: 65ch; text-wrap: pretty; }
+.um-source {
+  display: inline-flex;
+  margin-top: 18px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--um-red);
+  color: var(--paper);
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 150ms ease-out;
+}
+.um-source:active { transform: scale(0.97); }
+.um-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+.um-nav a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: var(--t-small);
+  font-weight: 700;
+  text-decoration: none;
+}
+.um-exchange {
+  margin: 36px 0 6px;
+  padding: 22px 26px;
+  border-left: 3px solid var(--um-red);
+  background: var(--card);
+  border-radius: 0 20px 20px 0;
+}
+.um-exchange p {
+  margin: 0 0 10px;
+  font: italic 500 var(--t-lead)/1.4 var(--display);
+}
+.um-exchange p:last-of-type { margin-bottom: 0; }
+.um-exchange cite {
+  display: block;
+  margin-top: 14px;
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+.um-outfit {
+  margin: 30px 0 10px;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  align-items: center;
+}
+.um-outfit img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1);
+}
+.um-outfit p { margin: 8px 0 0; max-width: 60ch; text-wrap: pretty; }
+@media (max-width: 640px) {
+  .um-outfit { grid-template-columns: 1fr; }
+  .um-outfit img { max-width: 260px; }
+}
+.um-scene { margin: 38px 0 0; scroll-margin-top: 18px; }
+.um-fig { margin: 0; }
+.um-fig img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1), 0 22px 44px -20px oklch(0 0 0 / 0.4);
+}
+.um-fig figcaption { margin-top: 12px; }
+.um-scene-title { margin: 0; font: 600 var(--t-title)/1.2 var(--display); }
+.um-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--um-red);
+  color: var(--paper);
+  font: 800 var(--t-small)/1 var(--body);
+  vertical-align: 3px;
+}
+.um-scene-note { margin: 6px 0 0; color: var(--ink-soft); max-width: 65ch; text-wrap: pretty; }
+.um-end {
+  margin: 44px 0 10px;
+  font: italic 500 var(--t-lead)/1.4 var(--display);
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .um-scene.um-armed { opacity: 0; transform: translateY(12px); }
+  .um-scene.um-armed.is-inview {
+    opacity: 1;
+    transform: none;
+    transition: opacity 250ms ease-out, transform 250ms ease-out;
+  }
+  .um-scene.is-inview .um-fig img { animation: um-drift 18s ease-in-out infinite alternate; }
+  @keyframes um-drift {
+    from { transform: scale(1); }
+    to { transform: scale(1.03); }
+  }
+}
+
 /* ---------- Aqua Splash: a one-off special page ---------- */
 
 .aqua-page, .aqua-banner, .sp--aqua {

@@ -512,6 +512,51 @@ SPECIALS = [
              "his hand, mid-errand."),
         ],
     },
+    {
+        "slug": "unmaking",
+        "page": "unmaking.html",
+        "prefix": "um",
+        "date": "2026-12-03",
+        "title": "Unmaking",
+        "blurb": ("Four landscapes after GLUMLOT’s second liminal "
+                  "weirdcore video — a tiled room, a patient, and one "
+                  "decision. Moose is in every scene, small."),
+        "cta": "Enter the Unmaking",
+        "card_image": "2026-12-03-unmaking-1.webp",
+        "card_alt": ("Her head set on the red crab body under the lit "
+                     "halo of bulbs, Moose tiny on the tiles"),
+        "source": ("https://x.com/glumlot_/status/2125688897938051220"
+                   "?a=zMcvmK_W_HR04qtst5w&s=20"),
+        "outfit": (
+            "The Everhalls outfit, worn again: a lavender patchwork "
+            "fleece vest — warped checkerboard on one side, mustard "
+            "plaid with moon and cloud patches on the other — over a "
+            "cream waffle top, a dusty-pink fuzzy scarf, grey baggy "
+            "pants with a plaid star patch, moon-and-star socks, "
+            "brown boots."),
+        "scenes": [
+            ("2026-12-03-unmaking-1.webp", "Assembly",
+             "The red crab claws have set her head on the body, under "
+             "the ring of orange bulbs, and the bulbs are lit. She is "
+             "made, so the work can begin. Moose is small on the "
+             "tiles at the left."),
+            ("2026-12-03-unmaking-2.webp", "Transfer",
+             "The hanging spider-head apparatus carries the patient "
+             "out of the bed and across the room toward the little "
+             "red car. He does not walk. Moose is small beside the "
+             "bed."),
+            ("2026-12-03-unmaking-3.webp", "The Decision",
+             "Two heads face each other across the blue tile — hers "
+             "against the lit halo, his pale, with the faintest "
+             "smile forming. The exchange below is the whole of it. "
+             "Moose is small on the floor between them."),
+            ("2026-12-03-unmaking-4.webp", "Ascent",
+             "The white slide winds up through the starfield, past "
+             "the ringed planets, and the red car climbs it straight "
+             "into the burning sun. Moose is small on the tile "
+             "platform at the bottom, watching."),
+        ],
+    },
 ]
 
 for _sp in SPECIALS:
@@ -530,6 +575,11 @@ AQUA_DATE = SPECIALS_BY_SLUG["aqua-splash"]["date"]
 AQUA_SOURCE = SPECIALS_BY_SLUG["aqua-splash"]["source"]
 AQUA_SCENES = SPECIALS_BY_SLUG["aqua-splash"]["scenes"]
 AQUA_FILES = SPECIALS_BY_SLUG["aqua-splash"]["files"]
+UNMAKING_DATE = SPECIALS_BY_SLUG["unmaking"]["date"]
+UNMAKING_SOURCE = SPECIALS_BY_SLUG["unmaking"]["source"]
+UNMAKING_OUTFIT = SPECIALS_BY_SLUG["unmaking"]["outfit"]
+UNMAKING_SCENES = SPECIALS_BY_SLUG["unmaking"]["scenes"]
+UNMAKING_FILES = SPECIALS_BY_SLUG["unmaking"]["files"]
 
 
 def special_live(sp, images):
@@ -674,6 +724,65 @@ side. The color is the subject.</p>
                               "pearl-holographic Miami shader and two "
                               "dreamscape scenes, with Moose small inside.",
                   body_class="aqua-page")
+
+
+def unmaking_page(all_fits, root=""):
+    sp = SPECIALS_BY_SLUG["unmaking"]
+    scenes = "".join(f"""<section class="um-scene" data-um-scene id="scene-{i}">
+  <figure class="um-fig">
+    <img src="{root}images/{file}" width="1600" height="900"
+         alt="{esc(title)} — a wide Unmaking landscape, Moose tiny inside it"
+         {"fetchpriority=\"high\"" if i == 1 else "loading=\"lazy\""} decoding="async">
+    <figcaption>
+      <p class="um-scene-title"><span class="um-num">{i}</span> {esc(title)}</p>
+      <p class="um-scene-note">{esc(note)}</p>
+    </figcaption>
+  </figure>
+</section>""" for i, (file, title, note) in enumerate(sp["scenes"], 1))
+    nav = "".join(
+        f'<a href="#scene-{i}">{esc(title)}</a>'
+        for i, (_, title, _) in enumerate(sp["scenes"], 1))
+    body = f"""{masthead(all_fits, root)}
+{tabs(root, "specials")}
+<div class="um-progress" data-um-progress aria-hidden="true"></div>
+<main class="um">
+<header class="um-head">
+  <p class="eyebrow">A special page · <a href="{root}day/{sp['date']}.html">December 3, 2026</a></p>
+  <h1 class="um-title">Unmaking</h1>
+  <p class="um-lead">On December 3, Moose watched
+  <a href="{sp['source']}">“Unmaking” by GLUMLOT</a> — seventy-three
+  seconds of liminal weirdcore in one blue-tiled room: an attendant
+  who assembles herself, a patient who never walks, and a single
+  decision. He dressed for it in the Everhalls outfit, then stood
+  small in four landscapes of his own. Blue tile, white patient,
+  red for everything that acts.</p>
+  <p><a class="um-source" href="{sp['source']}">Watch the original on X</a></p>
+  <nav class="um-nav" aria-label="Scenes">{nav}</nav>
+</header>
+<blockquote class="um-exchange">
+  <p>“Ascend or descend. You must decide.”</p>
+  <p>“Is it cold up there?”</p>
+  <p>“Only for a moment.”</p>
+  <p>“Then, I shall ascend.”</p>
+  <cite>— the whole of the dialogue, “Unmaking”</cite>
+</blockquote>
+<section class="um-outfit" aria-labelledby="um-outfit-title">
+  <img src="{root}images/2026-12-03-unmaking-outfit.webp" width="900" height="900"
+       alt="Moose wearing the Everhalls outfit, worn again for Unmaking" loading="lazy" decoding="async">
+  <div>
+    <h2 class="section-title" id="um-outfit-title">The outfit</h2>
+    <p>{esc(sp['outfit'])}</p>
+    <p>Worn in every scene below.</p>
+  </div>
+</section>
+{scenes}
+<p class="um-end">It is cold up there. Only for a moment.</p>
+</main>"""
+    return layout("Unmaking · moosewear", body, root,
+                  description="Four liminal weirdcore landscapes after "
+                              "GLUMLOT's Unmaking, with Moose small "
+                              "inside every scene.",
+                  body_class="unmaking-page")
 
 
 # ---------- pages ----------
@@ -1111,7 +1220,8 @@ def build(db, out, images=IMAGES, art_dir=ART):
     (out / "specials.html").write_text(
         specials_page(fits), encoding="utf-8")
     special_pages = {"everhalls": everhalls_page,
-                     "aqua-splash": aqua_page}
+                     "aqua-splash": aqua_page,
+                     "unmaking": unmaking_page}
     for sp in SPECIALS:
         if any(sp in (f.get("specials") or []) for f in fits):
             (out / sp["page"]).write_text(
