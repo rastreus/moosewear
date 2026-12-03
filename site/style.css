@@ -1395,6 +1395,11 @@ img { max-width: 100%; display: block; }
   box-shadow: 0 0 0 1px oklch(0 0 0 / 0.06), 0 18px 40px -18px oklch(0 0 0 / 0.30);
   color: var(--aq-deep);
 }
+.sp--um {
+  background: linear-gradient(135deg, var(--um-tile), var(--um-tile-deep));
+  box-shadow: 0 0 0 1px oklch(0 0 0 / 0.06), 0 18px 40px -18px oklch(0 0 0 / 0.35);
+  color: var(--um-deep);
+}
 .sp-card-media { display: block; border-radius: 12px; }
 .sp-card-media img {
   width: 100%;
