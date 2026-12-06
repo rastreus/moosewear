@@ -62,9 +62,16 @@ def conflicts(entries, condition, high, low, outfit):
     found = []
     new_tokens = tokens(outfit)
     new_band = temp_band(high, low)
+    new_text = " ".join(outfit.lower().split())
     for entry in entries:
         old_tokens = tokens(entry["outfit"])
         overlap = jaccard(new_tokens, old_tokens)
+        # An outfit whose words are all stopwords/short words yields an
+        # empty token set, and jaccard(empty, empty) is 0.0 — so a token
+        # check alone lets an exact re-wear through. Exact textual
+        # identity is a repeat regardless of tokens.
+        if " ".join(entry["outfit"].lower().split()) == new_text:
+            overlap = 1.0
         if overlap >= 0.6:
             found.append(
                 f"OUTFIT REPEAT: {overlap:.0%} similar to {entry['date']} "
