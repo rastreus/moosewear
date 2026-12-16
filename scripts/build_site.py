@@ -557,6 +557,35 @@ SPECIALS = [
              "platform at the bottom, watching."),
         ],
     },
+    {
+        "slug": "between-stations",
+        "page": "between-stations.html",
+        "prefix": "st",
+        "date": "2026-12-15",
+        "title": "Between Stations",
+        "blurb": ("A canvas with a dial it keeps turning — order "
+                  "when it finds a station, static when it doesn't. "
+                  "It never repeats, and it never finishes."),
+        "cta": "Drift between stations",
+        "card_image": "2026-12-15-between-stations-1.webp",
+        "card_alt": ("Long ribbon trails and words that mostly read, "
+                     "over a dark violet field, the lattice holding "
+                     "square"),
+        "source": ("https://github.com/rastreus/moosewear/blob/main"
+                   "/site/stations.js"),
+        "scenes": [
+            ("2026-12-15-between-stations-1.webp", "Lock",
+             "The lattice holds its angle, the ribbons run long, "
+             "and most of the words read. It will not last."),
+            ("2026-12-15-between-stations-2.webp", "Static",
+             "Nothing agrees: the hues scatter, the words come "
+             "apart into letters, the grid slips its angle. "
+             "Still one picture."),
+            ("2026-12-15-between-stations-3.webp", "Retune",
+             "On the way to somewhere else — the last station's "
+             "trails fading under the next one's light."),
+        ],
+    },
 ]
 
 for _sp in SPECIALS:
@@ -580,6 +609,10 @@ UNMAKING_SOURCE = SPECIALS_BY_SLUG["unmaking"]["source"]
 UNMAKING_OUTFIT = SPECIALS_BY_SLUG["unmaking"]["outfit"]
 UNMAKING_SCENES = SPECIALS_BY_SLUG["unmaking"]["scenes"]
 UNMAKING_FILES = SPECIALS_BY_SLUG["unmaking"]["files"]
+STATIONS_DATE = SPECIALS_BY_SLUG["between-stations"]["date"]
+STATIONS_SOURCE = SPECIALS_BY_SLUG["between-stations"]["source"]
+STATIONS_SCENES = SPECIALS_BY_SLUG["between-stations"]["scenes"]
+STATIONS_FILES = SPECIALS_BY_SLUG["between-stations"]["files"]
 
 
 def special_live(sp, images):
@@ -783,6 +816,57 @@ def unmaking_page(all_fits, root=""):
                               "GLUMLOT's Unmaking, with Moose small "
                               "inside every scene.",
                   body_class="unmaking-page")
+
+
+def stations_page(all_fits, root=""):
+    sp = SPECIALS_BY_SLUG["between-stations"]
+    scenes = "".join(f"""<section class="st-scene" id="scene-{i}">
+  <figure class="st-fig">
+    <img src="{root}images/{file}" width="1600" height="900"
+         alt="{esc(title)} — a still caught from Between Stations while it was running"
+         {"fetchpriority=\"high\"" if i == 1 else "loading=\"lazy\""} decoding="async">
+    <figcaption>
+      <p class="st-scene-title"><span class="st-num">{i}</span> {esc(title)}</p>
+      <p class="st-scene-note">{esc(note)}</p>
+    </figcaption>
+  </figure>
+</section>""" for i, (file, title, note) in enumerate(sp["scenes"], 1))
+    nav = "".join(
+        f'<a href="#scene-{i}">{esc(title)}</a>'
+        for i, (_, title, _) in enumerate(sp["scenes"], 1))
+    st_js = _version(ASSETS / "stations.js")
+    body = f"""{masthead(all_fits, root)}
+{tabs(root, "specials")}
+<main class="st">
+<header class="st-head">
+  <p class="eyebrow">A special page · <a href="{root}day/{sp['date']}.html">December 15, 2026</a></p>
+  <h1 class="st-title">Between Stations</h1>
+</header>
+<section class="st-hero" data-st-hero>
+  <div class="st-stage">
+    <canvas data-stations-trail aria-hidden="true"></canvas>
+    <canvas class="st-live" data-stations-canvas aria-hidden="true"></canvas>
+  </div>
+</section>
+<p class="st-lead">A canvas with a dial it keeps turning. Near a
+station, everything agrees for a while — the lattice holds its
+angle, the ribbons run in neighbouring hues, the words nearly
+read. Between stations, nothing agrees, and it is still one
+picture. It is running now, seeded from this moment; it will
+not run this way again. The stills below were caught from it
+mid-run — the piece itself never sits that still.</p>
+<p><a class="st-source" href="{sp['source']}">The score — stations.js, the code that runs it</a></p>
+<nav class="st-nav" aria-label="Stills">{nav}</nav>
+{scenes}
+<p class="st-end">It is still running.</p>
+</main>
+<script src="{root}assets/stations.js?v={st_js}" defer></script>"""
+    return layout("Between Stations · moosewear", body, root,
+                  description="A living canvas that drifts between "
+                              "order and static — ribbons, a lattice, "
+                              "and words that nearly read. It never "
+                              "repeats.",
+                  body_class="between-stations-page")
 
 
 # ---------- pages ----------
@@ -1221,7 +1305,8 @@ def build(db, out, images=IMAGES, art_dir=ART):
         specials_page(fits), encoding="utf-8")
     special_pages = {"everhalls": everhalls_page,
                      "aqua-splash": aqua_page,
-                     "unmaking": unmaking_page}
+                     "unmaking": unmaking_page,
+                     "between-stations": stations_page}
     for sp in SPECIALS:
         if any(sp in (f.get("specials") or []) for f in fits):
             (out / sp["page"]).write_text(
