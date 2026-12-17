@@ -40,6 +40,38 @@
     render();
   }
 
+  // A living painting: the day's hero, still until clicked, then
+  // ten seconds of life that settle back onto the same frame.
+  // The clip warms up on idle, once the page has loaded, so the
+  // click is instant and nothing moves unasked. The play button
+  // is only armed from here — no-JS keeps the still, as before.
+  for (const wrap of document.querySelectorAll("[data-living]")) {
+    const video = wrap.querySelector("[data-living-video]");
+    const btn = wrap.querySelector("[data-living-play]");
+    if (!video || !btn) continue;
+    wrap.classList.add("is-armed");
+    const warm = () => { video.preload = "auto"; video.load(); };
+    if ("requestIdleCallback" in window) {
+      requestIdleCallback(warm, { timeout: 4000 });
+    } else {
+      addEventListener("load", warm, { once: true });
+    }
+    const play = () => {
+      if (!video.paused && !video.ended) return;
+      if (video.ended) video.currentTime = 0;
+      wrap.classList.add("is-playing");
+      video.play()?.catch(() => wrap.classList.remove("is-playing"));
+    };
+    btn.addEventListener("click", play);
+    wrap.addEventListener("click", (e) => {
+      if (e.target.closest("a, button")) return;
+      play();
+    });
+    video.addEventListener("ended", () => {
+      wrap.classList.remove("is-playing");
+    });
+  }
+
   // The Everhalls special page: a reading-progress bar across the
   // top, and scenes that arrive as they scroll into view. Scenes
   // are only armed (hidden) from here, so no-JS keeps them visible.

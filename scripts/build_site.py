@@ -1095,9 +1095,27 @@ def hero_section(f, root):
     for v in versions:
         note = (f'<p class="hero-note">{esc(v["note"])}</p>'
                 if v.get("note") else "")
+        media = (f'<img src="{root}images/{v["file"]}" width="1600" '
+                 f'height="900" alt="{esc(v["title"])}" '
+                 f'fetchpriority="high" decoding="async">')
+        if v.get("living"):
+            # The living painting: the still, and — one click away —
+            # its ten seconds of life. The clip's first and last
+            # frames are the still itself, so it plays once and
+            # settles back onto the painting. site.js warms the
+            # clip up on idle; without it, the still stands alone.
+            media = f"""<div class="living" data-living>
+    {media}
+    <video class="living-video" data-living-video
+           src="{root}images/{v['living']}"
+           poster="{root}images/{v['file']}"
+           muted playsinline preload="none"
+           aria-hidden="true" tabindex="-1"></video>
+    <button type="button" class="living-btn" data-living-play
+            aria-label="Play the living painting"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
+  </div>"""
         slides.append(f"""<figure class="hero-fig hero-slide">
-    <img src="{root}images/{v['file']}" width="1600" height="900"
-         alt="{esc(v['title'])}" fetchpriority="high" decoding="async">
+    {media}
     <figcaption class="hero-title-text">{esc(v['title'])}</figcaption>
     {note}
   </figure>""")
@@ -1245,6 +1263,11 @@ def load_art(art_dir, images):
         try:
             meta = json.loads(path.read_text(encoding="utf-8"))
             meta["has_image"] = (images / meta["file"]).is_file()
+            if meta.get("kind") in ("hero", "remix"):
+                # A living painting: the clip that shares the
+                # image's basename, when one was made for it.
+                clip = images / (Path(meta["file"]).stem + ".mp4")
+                meta["living"] = clip.name if clip.is_file() else None
         except (OSError, KeyError, json.JSONDecodeError) as exc:
             print(f"warning: skipping art sidecar {path.name}: {exc}",
                   file=sys.stderr)
@@ -1326,8 +1349,10 @@ def build(db, out, images=IMAGES, art_dir=ART):
         pf["events"] = [{k: v for k, v in ev.items() if k != "has_image"}
                         for ev in f["events"]]
         pf["hero"] = ({k: v for k, v in f["hero"].items()
-                       if k != "has_image"} if f["hero"] else None)
-        pf["remixes"] = [{k: v for k, v in r.items() if k != "has_image"}
+                       if k not in ("has_image", "living")}
+                      if f["hero"] else None)
+        pf["remixes"] = [{k: v for k, v in r.items()
+                          if k not in ("has_image", "living")}
                          for r in f["remixes"]]
         pf["art"] = [{k: v for k, v in a.items() if k != "has_image"}
                      for a in f["artworks"]]

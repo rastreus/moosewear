@@ -197,8 +197,7 @@ NORM_LINE = ("Nothing is finished — the half-built city, the scarred "
              "stone — and the light waits anyway.")
 
 
-@pytest.fixture()
-def built_with_art(tmp_path):
+def _site_with_art(tmp_path, living=False):
     db = tmp_path / "wardrobe.db"
     images = tmp_path / "images"
     images.mkdir()
@@ -227,9 +226,21 @@ def built_with_art(tmp_path):
         "file": "2026-10-02-art-1527.webp", "title": "Thread study",
         "note": "", "inspiration": None,
     }), encoding="utf-8")
+    if living:
+        (images / "2026-10-02-hero.mp4").write_bytes(b"\x00\x00\x00\x18ftyp")
     out = tmp_path / "_site"
     site.build(db, out, images=images, art_dir=artdir)
     return out
+
+
+@pytest.fixture()
+def built_with_art(tmp_path):
+    return _site_with_art(tmp_path)
+
+
+@pytest.fixture()
+def built_with_living(tmp_path):
+    return _site_with_art(tmp_path, living=True)
 
 
 def test_day_page_features_the_hero_and_credits_norm(built_with_art):
@@ -241,6 +252,28 @@ def test_day_page_features_the_hero_and_credits_norm(built_with_art):
     assert "The Waiting Light" in page
     assert NORM_LINE in page
     assert 'href="https://example.com/pages/2026-10-01.html"' in page
+
+
+def test_a_living_hero_plays_once_from_its_still(built_with_living):
+    # The day page and Home both present the living painting: the
+    # still as poster, the clip one click away — never autoplayed,
+    # never looped — and the clip itself ships in the build.
+    for name in ("day/2026-10-02.html", "index.html"):
+        page = (built_with_living / name).read_text(encoding="utf-8")
+        assert "data-living" in page, name
+        assert "images/2026-10-02-hero.mp4" in page, name
+        tag = page[page.index("<video"):page.index(">", page.index("<video"))]
+        assert "muted" in tag and "playsinline" in tag
+        assert 'preload="none"' in tag
+        assert "autoplay" not in tag and "loop" not in tag
+    assert (built_with_living / "images" / "2026-10-02-hero.mp4").is_file()
+
+
+def test_no_living_hero_without_the_clip(built_with_art):
+    for name in ("day/2026-10-02.html", "index.html"):
+        page = (built_with_art / name).read_text(encoding="utf-8")
+        assert "data-living" not in page, name
+        assert "-hero.mp4" not in page, name
 
 
 def test_day_page_gallery_collects_the_days_pictures(built_with_art):
@@ -288,8 +321,7 @@ def test_fits_json_carries_the_art(built_with_art):
     assert "has_image" not in by_date["2026-10-02"]["hero"]
 
 
-@pytest.fixture()
-def built_with_remix(tmp_path):
+def _site_with_remix(tmp_path, living=False):
     db = tmp_path / "wardrobe.db"
     images = tmp_path / "images"
     images.mkdir()
@@ -313,9 +345,37 @@ def built_with_remix(tmp_path):
         "note": "The fog lifted; the light stopped waiting.",
         "inspiration": None,
     }), encoding="utf-8")
+    if living:
+        (images / "2026-10-02-hero-2.mp4").write_bytes(b"\x00\x00\x00\x18ftyp")
     out = tmp_path / "_site"
     site.build(db, out, images=images, art_dir=artdir)
     return out
+
+
+@pytest.fixture()
+def built_with_remix(tmp_path):
+    return _site_with_remix(tmp_path)
+
+
+@pytest.fixture()
+def built_with_living_remix(tmp_path):
+    return _site_with_remix(tmp_path, living=True)
+
+
+def test_a_remix_with_a_clip_is_a_living_painting(built_with_living_remix):
+    # The living treatment follows the clip, not the kind: a remix
+    # with a sibling .mp4 gets it, the morning hero without one
+    # stays a still.
+    page = (built_with_living_remix / "day" / "2026-10-02.html").read_text(
+        encoding="utf-8")
+    hero_at = page.index("Today’s hero")
+    gallery_at = page.index("The day in pictures")
+    featured = page[hero_at:gallery_at]
+    assert "images/2026-10-02-hero-2.mp4" in featured
+    assert "2026-10-02-hero.mp4" not in featured
+    assert featured.count("data-living-video") == 1
+    assert (built_with_living_remix / "images"
+            / "2026-10-02-hero-2.mp4").is_file()
 
 
 def test_the_hero_section_features_the_latest_remix(built_with_remix):

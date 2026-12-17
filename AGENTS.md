@@ -76,6 +76,26 @@ W="uv run --project <this-repo> wardrobe"
      plus `--inspired-date/--inspired-line/--inspired-url` from
      the JSON when a line was found. One hero per date: an
      identical re-record is a no-op, a different one is refused.
+   - **Living hero.** Then bring the hero to life: a 10-second
+     circular video generated from the hero image
+     (`media.generate_video`). The first frame is the hero
+     itself and the last frame settles back onto it, so the
+     clip plays once and completes — never looped, never
+     autoplayed. The camera never moves: no zoom, no pan, no
+     drift; all motion is activity inside the scene. At its
+     heart is one unexpected, whimsical beat invented for that
+     day's scene — a shooting star no still could predict, a
+     flare of gold in the mist — never the literal animation
+     the picture already implies; Moose noticing it (turning,
+     looking up) is part of the beat. Choose the beat as you
+     compose the hero and name it in the hero's record note:
+     the day's later clips continue it (see step 6 of the
+     checks, below). Compress the clip for the web (ffmpeg:
+     H.264, CRF 30, no audio, yuv420p, `+faststart`, at most
+     720p, about 1 MB or less), save it as
+     `images/<today>-hero.mp4`, and publish it with the hero.
+     If generation or compression fails, the day simply has
+     no living hero — it never blocks the fit or the hero.
    - If generation or recording fails, still report the fit and
      say plainly what failed; a day without a hero is a gap in
      the gallery, not a reason to fabricate one.
@@ -136,6 +156,24 @@ Layer checks run every four hours after the morning (11:27,
    - Save it as the `file` from next-remix, record it with
      `$W art record --date <today> --kind remix --number <n> --title "<title from next-remix>" --note "<what changed, in a sentence>"`,
      and publish image + sidecar with the check's other files.
+   - **Living remix.** The remix gets a living clip too, under
+     the morning hero's rules: 10 seconds, first frame the
+     remix image itself, circular back onto it, camera locked
+     off, one unexpected beat, played once on click. The beat
+     **continues the day's chain**: the hero's record note
+     names its beat, and each remix's note names how its beat
+     follows the one before (the morning's shooting star
+     leaves a spark the afternoon clip picks up). Read the
+     day's earlier notes before choosing, name the continuation
+     in this remix's record note, then generate the clip from
+     the remix image (`media.generate_video`), compress it
+     with the hero's recipe (H.264, CRF 30, no audio,
+     yuv420p, `+faststart`, at most 720p, about 1 MB or
+     less), save it as the remix file's `.mp4` sibling (same
+     basename), and publish it with the remix. If generation
+     or compression fails, the remix simply has no living
+     clip — it never blocks the check or the remix. A `none`
+     check never makes one, and pajamas never get one.
    - If generation or recording fails, still publish and report
      the check as usual, and say plainly the remix didn't
      happen. A `none` check never makes a remix.
