@@ -88,8 +88,17 @@ W="uv run --project <this-repo> wardrobe"
      flare of gold in the mist — never the literal animation
      the picture already implies; Moose noticing it (turning,
      looking up) is part of the beat. Choose the beat as you
-     compose the hero and name it in the hero's record note:
-     the day's later clips continue it (see step 6 of the
+     compose the hero, but never name it in the hero's record
+     note: the note is public — rendered on the page and
+     included in fits.json — so naming the beat there would
+     spoil the Easter egg before the click. Instead, after
+     the living hero clip is successfully published, record
+     the beat in a private chain note kept with the wearer's
+     private ledger (for this deployment,
+     `/home/hatch/moose-workspace/wardrobe/living-chain/<date>.md`,
+     creating the directory and file as needed; if the living
+     hero fails, write no chain entry). The day's later clips
+     read that chain note and continue it (see step 6 of the
      checks, below). Compress the clip for the web (ffmpeg:
      H.264, CRF 30, no audio, yuv420p, `+faststart`, at most
      720p, about 1 MB or less), save it as
@@ -160,12 +169,18 @@ Layer checks run every four hours after the morning (11:27,
      the morning hero's rules: 10 seconds, first frame the
      remix image itself, circular back onto it, camera locked
      off, one unexpected beat, played once on click. The beat
-     **continues the day's chain**: the hero's record note
-     names its beat, and each remix's note names how its beat
-     follows the one before (the morning's shooting star
-     leaves a spark the afternoon clip picks up). Read the
-     day's earlier notes before choosing, name the continuation
-     in this remix's record note, then generate the clip from
+     **continues the day's chain** (the morning's shooting
+     star leaves a spark the afternoon clip picks up). The
+     chain lives in a private chain note kept with the
+     wearer's private ledger (for this deployment,
+     `/home/hatch/moose-workspace/wardrobe/living-chain/<date>.md`):
+     read it before choosing — a missing file means no chain
+     yet, so invent freely — and after this remix's living
+     clip is made, append its beat to that file. Never name
+     the beat or its continuation in this remix's record
+     note: the note is public — rendered on the page and
+     included in fits.json — and naming it would spoil the
+     Easter egg before the click. Then generate the clip from
      the remix image (`media.generate_video`), compress it
      with the hero's recipe (H.264, CRF 30, no audio,
      yuv420p, `+faststart`, at most 720p, about 1 MB or
