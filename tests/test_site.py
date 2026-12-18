@@ -656,6 +656,9 @@ def test_grain_page_carries_every_still_and_the_score(built_with_grain):
     assert "grain.js" in page
     assert "data-grain-canvas" in page
     assert "gr-blend" in page
+    # sound is a button, off until clicked — never autoplayed
+    assert "data-grain-sound" in page
+    assert ">Sound</button>" in page
     # the page names who is who, facing the room — not from behind
     assert "Moose on the left, Norm on" in page
     assert "antenna" in page

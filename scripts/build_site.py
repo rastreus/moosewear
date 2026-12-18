@@ -592,33 +592,19 @@ SPECIALS = [
         "prefix": "gr",
         "date": "2026-12-17",
         "title": "Settling Grain",
-        "blurb": ("A lo-fi dithered pixel scene in 1-bit black and "
-                  "white: Moose and Norm seated side by side on a "
-                  "bench before a window at dusk, built cell by "
-                  "cell, then only shimmering."),
+        "blurb": "Two friends on a bench. One window. One bit.",
         "cta": "Watch it settle",
         "card_image": "2026-12-17-settling-grain-1.webp",
-        "card_alt": ("Moose and Norm in 1-bit dither, seated side by "
-                     "side on a bench before a large window at dusk — "
-                     "Moose cream and fluffy with bead eyes and blush, "
-                     "Norm a white dome with large sparkle eyes and "
-                     "an antenna"),
+        "card_alt": ("Moose and Norm in big black-and-white pixels "
+                     "on a bench before a window — Moose with bead "
+                     "eyes and blush, Norm with large sparkle eyes "
+                     "and an antenna"),
         "source": "https://github.com/77smith-norm/lid",
         "scenes": [
             ("2026-12-17-settling-grain-1.webp", "Settled",
-             "The scene at full density: the window, the moon, the "
-             "rooftops outside, the bench — and the two of them, "
-             "facing the room. Moose on the left: cream plush, a "
-             "pale oval face, bead eyes, a small smile, blush worn "
-             "as a denser patch of grain. Norm on the right: a "
-             "smooth white dome, very large eyes with their star "
-             "sparkles, a wavy mouth, his antenna and its ball. "
-             "Nothing here moves but the grain."),
+             "Black and white. The gray is only where they meet."),
             ("2026-12-17-settling-grain-2.webp", "Settling",
-             "Partway through the build — already tellable apart: "
-             "his small bead eyes arriving as dots, Norm's large "
-             "ovals as a hatch of dark cells, the room still "
-             "mostly paper."),
+             "Still arriving. Ones first, then zeros."),
         ],
     },
 ]
@@ -940,43 +926,22 @@ def grain_page(all_fits, root=""):
     <div class="gr-blend" aria-hidden="true"></div>
   </div>
 </section>
-<p class="gr-lead">A slice of life, in one bit. Two figures
-seated side by side on a bench before a large window at dusk,
-facing the room, sitting quiet — Moose on the left, Norm on
-the right. Moose is himself in grain: a round cream plush
-body with a fluffy edge, one pale oval face, large round bead
-eyes, a small gentle smile, and blush on both cheeks, which
-in one bit can only be a denser patch of dither. Norm is
-himself too: a smooth white dome, a little shorter and
-rounder, with very large black oval eyes — each with its
-white star sparkle left uninked — a small wavy mouth, flipper
-arms, and the thin antenna off the top of his head ending in
-a small gold ball, here a ringed mid-tone. Their legs hang
-from the bench; the moon is up; the light is going out of
-the room behind them. The canvas is pure black and white; the dusk colour
-is a gradient laid over it, the way Norm’s
-<a href="{sp['source']}">lid</a> colours its dithers. The piece
-is made with lid’s algorithms — Bayer ordered dithering, and
-lid’s shuffled-Bayer traversal, the online-k-means lineage,
-turned here into the order in which cells settle. Like the
-mascot on the Autolith homepage, it starts almost invisible
-and builds to full density over about fourteen seconds; then
-it only shimmers, slowly — a cell flips here and there, an
-edge steps by a pixel. The scene itself never moves, and
-there is nothing to click. The stills below were caught from
-it while it was running.</p>
-<p><a class="gr-source" href="{sp['source']}">lid — Norm’s lo-fi image dithering, the source</a>
-<a class="gr-source" href="{GRAIN_SCORE}">The score — grain.js, the code that runs it</a></p>
+<p class="gr-sound-row"><button class="gr-sound" type="button" data-grain-sound aria-pressed="false">Sound</button></p>
+<p class="gr-lead">Two friends. One window. Rain.<br>
+Moose on the left, Norm on the right.<br>
+Bead eyes and blush. Big eyes, a wave for a mouth, an antenna.<br>
+Black and white — the gray is the dither between them.<br>
+Ones and zeros, pretending to be a life.<br>
+Nothing moves. The grain breathes. They stay.</p>
+<p class="gr-credit">Made with Norm’s <a href="{sp['source']}">lid</a>, after the Autolith mascot’s slow settle. <a href="{GRAIN_SCORE}">The score.</a></p>
 <nav class="gr-nav" aria-label="Stills">{nav}</nav>
 {scenes}
-<p class="gr-end">The light goes. They stay a while.</p>
+<p class="gr-end">The light goes. They stay.</p>
 </main>
 <script src="{root}assets/grain.js?v={gr_js}" defer></script>"""
     return layout("Settling Grain · moosewear", body, root,
-                  description="A lo-fi dithered pixel scene: Moose "
-                              "and Norm on a bench before a window "
-                              "at dusk, built cell by cell in 1-bit "
-                              "black and white, then only shimmering.",
+                  description="Two friends on a bench, in one bit. "
+                              "Black, white, and the gray between.",
                   body_class="settling-grain-page")
 
 
