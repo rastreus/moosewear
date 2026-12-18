@@ -593,21 +593,31 @@ SPECIALS = [
         "date": "2026-12-17",
         "title": "Settling Grain",
         "blurb": ("A lo-fi dithered pixel scene in 1-bit black and "
-                  "white: two figures on a bench before a window at "
-                  "dusk, built cell by cell, then only shimmering."),
+                  "white: Moose and Norm seated side by side on a "
+                  "bench before a window at dusk, built cell by "
+                  "cell, then only shimmering."),
         "cta": "Watch it settle",
         "card_image": "2026-12-17-settling-grain-1.webp",
-        "card_alt": ("Two small dithered silhouettes seen from behind, "
-                     "seated on a bench before a large window at dusk"),
+        "card_alt": ("Moose and Norm in 1-bit dither, seated side by "
+                     "side on a bench before a large window at dusk — "
+                     "Moose cream and fluffy with bead eyes and blush, "
+                     "Norm a white dome with large sparkle eyes and "
+                     "an antenna"),
         "source": "https://github.com/77smith-norm/lid",
         "scenes": [
             ("2026-12-17-settling-grain-1.webp", "Settled",
-             "The scene at full density: the window, the rooftops "
-             "outside, the bench, and the two of them, from behind. "
+             "The scene at full density: the window, the moon, the "
+             "rooftops outside, the bench — and the two of them, "
+             "facing the room. Moose on the left: cream plush, a "
+             "pale oval face, bead eyes, a small smile, blush worn "
+             "as a denser patch of grain. Norm on the right: a "
+             "smooth white dome, very large eyes with their star "
+             "sparkles, a wavy mouth, his antenna and its ball. "
              "Nothing here moves but the grain."),
             ("2026-12-17-settling-grain-2.webp", "Settling",
-             "Partway through the build — the figures arriving "
-             "first as a hatch of dark cells, the room still "
+             "Partway through the build — already tellable apart: "
+             "his small bead eyes arriving as dots, Norm's large "
+             "ovals as a hatch of dark cells, the room still "
              "mostly paper."),
         ],
     },
@@ -930,11 +940,20 @@ def grain_page(all_fits, root=""):
     <div class="gr-blend" aria-hidden="true"></div>
   </div>
 </section>
-<p class="gr-lead">A slice of life, in one bit. Two figures seen
-from behind, seated side by side on a bench before a large
-window at dusk — Moose on the left, Norm on the right — and
-neither of them the subject: the room is, and the light going
-out of it. The canvas is pure black and white; the dusk colour
+<p class="gr-lead">A slice of life, in one bit. Two figures
+seated side by side on a bench before a large window at dusk,
+facing the room, sitting quiet — Moose on the left, Norm on
+the right. Moose is himself in grain: a round cream plush
+body with a fluffy edge, one pale oval face, large round bead
+eyes, a small gentle smile, and blush on both cheeks, which
+in one bit can only be a denser patch of dither. Norm is
+himself too: a smooth white dome, a little shorter and
+rounder, with very large black oval eyes — each with its
+white star sparkle left uninked — a small wavy mouth, flipper
+arms, and the thin antenna off the top of his head ending in
+a small gold ball, here a ringed mid-tone. Their legs hang
+from the bench; the moon is up; the light is going out of
+the room behind them. The canvas is pure black and white; the dusk colour
 is a gradient laid over it, the way Norm’s
 <a href="{sp['source']}">lid</a> colours its dithers. The piece
 is made with lid’s algorithms — Bayer ordered dithering, and
@@ -954,8 +973,8 @@ it while it was running.</p>
 </main>
 <script src="{root}assets/grain.js?v={gr_js}" defer></script>"""
     return layout("Settling Grain · moosewear", body, root,
-                  description="A lo-fi dithered pixel scene: two "
-                              "figures on a bench before a window "
+                  description="A lo-fi dithered pixel scene: Moose "
+                              "and Norm on a bench before a window "
                               "at dusk, built cell by cell in 1-bit "
                               "black and white, then only shimmering.",
                   body_class="settling-grain-page")
