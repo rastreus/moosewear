@@ -659,9 +659,12 @@ def test_grain_page_carries_every_still_and_the_score(built_with_grain):
     # sound is a button, off until clicked — never autoplayed
     assert "data-grain-sound" in page
     assert ">Sound</button>" in page
-    # the page names who is who, facing the room — not from behind
-    assert "Moose on the left, Norm on" in page
-    assert "antenna" in page
+    # the piece is symbolic now: signs, not portraits
+    assert "A soft square. A dome, an antenna." in page
+    assert "they are signs" in page
+    assert "come apart into grain" in page
+    assert "Two signs in the light." in page
+    assert "Bead eyes" not in page
     assert "from behind" not in page
 
 

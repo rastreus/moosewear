@@ -1,21 +1,16 @@
-// Settling Grain: two friends, one window, rain — in one bit.
+// Settling Grain: two shapes, one window, rain — in one bit.
 //
 // Big, blocky, low fidelity: a 128x72 grid, flat black, flat
-// white, and dither only where the gray has to live — the
-// ball on Norm's antenna. Moose's blush is a plain black
-// dash on each cheek: at this size a dash reads, a dither
-// doesn't.
-// Everything else is a bold flat shape with a hard edge, the
-// way the first Macintosh drew. The scene never moves. The
-// grain breathes, a little, and that is all.
-//
-// Moose on the left: a cream plush body, one pale oval face,
-// two black bead eyes, a small smile, blush worn as a tight
-// checker on each cheek. Norm on the right: a smooth white
-// dome, two huge black eyes with one white sparkle each, a
-// wavy mouth, one flipper out, and his antenna — a stepped
-// line rising to a small ball. Both are pixel maps below,
-// drawn by hand, cell by cell.
+// white. No faces, no portraits. On a black line in a tall
+// window of light sit two pure forms, both solid black: a
+// soft square — an arch — and a dome with one thin antenna
+// ending in a small ring. They are not characters anymore;
+// they are signs. The only texture is the rain in the glass
+// and, at the bottom of each form, the dissolution: the
+// solid breaks into scattered cells that thin out below the
+// line, as if the forms were settling into grain, or being
+// remembered by it. That scatter is where the shimmer lives;
+// the forms and the window hold perfectly still.
 //
 // The method is Norm's lid (https://github.com/77smith-norm/lid,
 // MIT): grayscale luminance in [0, 1]; Bayer ordered dithering
@@ -137,81 +132,16 @@
     return rank;
   }
 
-  // --- the figures: pixel maps, drawn by hand ---
-  // K black · W white · B blush (a dither) ·
-  // G gold (a half dither) · . clear
-  const INK = { K: 0.0, W: 1.0, B: 0.32, G: 0.5 };
-
-  // Moose: the smaller bench size. Bead eyes, smile, blush.
-  const MOOSE = [
-    "......KKKKKKKKKKKK......",
-    "....KKWWWWWWWWWWWWKK....",
-    "..KKWWWWWWWWWWWWWWWWKK..",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWKKKWWWWKKKWWWWWK.",
-    ".KWWWWWKKKWWWWKKKWWWWWK.",
-    ".KWWWWWKKKWWWWKKKWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWKKKWWWWKWWKWWWWKKKWK.",
-    ".KWWWWWWWWWKKWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    "KKWWWWWWWWWWWWWWWWWWWWKK",
-    "KKWWWWWWWWWWWWWWWWWWWWKK",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    "..KKKKKKKKKKKKKKKKKKKK..",
-  ];
-
-  // Norm: rounder, a little shorter. Huge sparkle eyes, a wave
-  // for a mouth, one flipper out, the antenna and its ball.
-  const NORM = [
-    "...................KK...",
-    "..................KGGK..",
-    "...................KK...",
-    "..................K.....",
-    ".................K......",
-    "................K.......",
-    "...............K........",
-    ".....KKKKKKKKKKKKKK.....",
-    "...KKWWWWWWWWWWWWWWKK...",
-    "..KWWWWWWWWWWWWWWWWWWK..",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWKKWWWWWWKKWWWWWK.",
-    ".KWWWWKKKKWWWWKKKKWWWWK.",
-    ".KWWWWKWKKWWWWKWKKWWWWK.",
-    ".KWWWWKKKKWWWWKKKKWWWWK.",
-    ".KWWWWKKKKWWWWKKKKWWWWKK",
-    ".KWWWWWKKWWWWWWKKWWWWWKK",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    "KKWWWWWWWWKWWKWWWWWWWWK.",
-    "KKWWWWWWWKWKKWKWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    ".KWWWWWWWWWWWWWWWWWWWWK.",
-    "..KWWWWWWWWWWWWWWWWWWK..",
-    "....KKKKKKKKKKKKKKKK....",
-  ];
+  // --- a small deterministic hash, for the fray and the
+  // dissolution scatter: irregular, but the same every run ---
+  function hash2(x, y) {
+    let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) ^ SEED;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
 
   // --- the scene, drawn in luminance ---
+  // Two pure forms on a line in a tall window. No faces.
   function buildLuminance() {
     const lum = new Float32Array(W * H); // the room: flat black
     const set = (x, y, v) => {
@@ -221,67 +151,101 @@
     const rect = (x0, y0, x1, y1, v) => {
       for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) set(x, y, v);
     };
-    const blit = (map, ox, oy) => {
-      for (let r = 0; r < map.length; r++) {
-        const row = map[r];
-        for (let c = 0; c < row.length; c++) {
-          const v = INK[row[c]];
-          if (v !== undefined) set(ox + c, oy + r, v);
+
+    // one tall window of light, flat white: x 34..94, y 4..56
+    rect(34, 4, 94, 56, 1.0);
+
+    // the moon, high in the right pane: a blocky black ring
+    for (let dy = -3; dy <= 3; dy++) {
+      for (let dx = -3; dx <= 3; dx++) {
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d > 2.3 && d <= 3.6) set(80 + dx, 13 + dy, 0.0);
+      }
+    }
+
+    // rain: sparse short vertical streaks in the glass, more
+    // above, fewer below — the only texture in the window.
+    // Seeded, so the rain is the same rain every visit.
+    const rng = mulberry32(SEED ^ 0x9e37);
+    const streak = (yLo, yHi) => {
+      let x = 36 + Math.floor(rng() * 56); // 36..91
+      const y0 = yLo + Math.floor(rng() * (yHi - yLo));
+      // keep the moon's patch of glass clear of rain
+      if (y0 < 22 && x >= 72 && x <= 88) x = 36 + ((x - 36 + 17) % 56);
+      const len = 2 + Math.floor(rng() * 3); // 2..4
+      for (let y = y0; y < Math.min(y0 + len, yHi + 4); y++) set(x, y, 0.0);
+    };
+    for (let i = 0; i < 20; i++) streak(6, 24);
+    for (let i = 0; i < 9; i++) streak(32, 40);
+
+    // the cross: one upright, one crossbar, both black
+    rect(63, 4, 65, 56, 0.0);
+    rect(34, 29, 94, 31, 0.0);
+
+    // the two forms. Only the very bottom row frays — a
+    // chipped edge where
+    // the form meets the line, never holes higher up, where
+    // a pair of them could start to read as eyes.
+    const fillForm = (inside, x0, x1, y0, y1, salt) => {
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          if (!inside(x, y)) continue;
+          if (y === y1 && hash2(x + (salt || 0), y) < 0.18) continue;
+          set(x, y, 0.0);
         }
       }
     };
 
-    // one big window of light, flat white, with a black cross.
-    // The window is much larger than the two of them: it runs
-    // x 22..106, y 5..52, and they sit in front of its
-    // lower panes.
-    rect(22, 5, 106, 52, 1.0);
-    rect(63, 5, 65, 52, 0.0);   // the upright
-    rect(22, 27, 106, 28, 0.0); // the crossbar
+    // left: a soft square — straight sides, a semicircular
+    // top. The sign for Moose. x 45..60, y 24..43; the arch
+    // is a half-disc of radius 8 centred on (52.5, 31).
+    fillForm(
+      (x, y) => y >= 31
+        || (x - 52.5) * (x - 52.5) + (y - 31) * (y - 31) <= 64,
+      45, 60, 24, 43);
 
-    // the night, inside the glass: a blocky moon, ringed in
-    // black, in the top-right pane; one black plus-star in
-    // the top-left pane. Nothing floats in the black room.
-    for (let dy = -3; dy <= 3; dy++) {
-      for (let dx = -3; dx <= 3; dx++) {
-        const d = Math.sqrt(dx * dx + dy * dy);
-        if (d > 2.4 && d <= 3.6) set(92 + dx, 14 + dy, 0.0);
+    // right: a dome — a half-disc of radius 10 centred on
+    // (75, 44), so it stands on the line at y 44, clear of
+    // the upright. The sign for Norm.
+    fillForm(
+      (x, y) => (x - 75) * (x - 75) + (y - 44) * (y - 44) <= 100,
+      65, 85, 34, 43, 57);
+
+    // the dome's one antenna: a straight mast rising from its
+    // apex, ending in a small open ring above the crossbar
+    for (let y = 26; y <= 33; y++) set(75, y, 0.0);
+    for (let y = 21; y <= 25; y++) {
+      for (let x = 73; x <= 77; x++) {
+        const edge = Math.max(Math.abs(x - 75), Math.abs(y - 23));
+        if (edge === 2) set(x, y, 0.0); // the ring's rim only
       }
     }
-    set(34, 12, 0.0);
-    set(33, 12, 0.0); set(35, 12, 0.0); set(34, 11, 0.0); set(34, 13, 0.0);
 
-    // the two of them, on the bench, in the light — heads
-    // well below the window's top, bottoms at the seat line
-    blit(MOOSE, 40, 22);
-    blit(NORM, 66, 22);
+    // the bench: one black horizontal line crossing the
+    // window at y 44, a little wider than the two forms
+    rect(42, 44, 88, 45, 0.0);
 
-    // the bench: one white slab on the sill line, wider
-    // than the pair and a little wider than the window —
-    // the seat they sit on and the sill in one. White, so
-    // it reads against the black room; their black bottom
-    // edges rest on it.
-    rect(20, 52, 108, 55, 1.0);
-
-    // short legs hanging in front of the bench, flat feet
-    const leg = (x) => {
-      for (let y = 56; y < 64; y++) {
-        set(x, y, 0.0); set(x + 1, y, 1.0); set(x + 2, y, 0.0);
+    // dissolution: beneath each form, the solid comes apart
+    // into grain. Six rows of scatter under the line, the
+    // density falling as it goes — luminance set so lid's
+    // Bayer threshold inks just that share of the cells,
+    // jittered by the hash so the scatter clumps and thins
+    // like something being remembered, not a gradient.
+    const dissolve = (x0, x1) => {
+      for (let d = 0; d < 6; d++) {
+        const y = 45 + d;
+        const q = 0.55 * Math.pow(1 - d / 6, 1.3); // ink share
+        for (let x = x0; x <= x1; x++) {
+          // a wide jitter: some cells near-solid, most near-
+          // clear, so the scatter clumps instead of tiling
+          const ink = q * (0.15 + 1.7 * hash2(x * 3 + d, y * 7));
+          const v = Math.max(0.03, Math.min(0.97, 1 - ink));
+          set(x, y, v);
+        }
       }
-      set(x - 1, 64, 0.0);
-      rect(x, 64, x + 3, 65, 1.0);
-      set(x + 3, 64, 0.0);
     };
-    leg(47); leg(56);   // Moose
-    leg(73); leg(82);   // Norm
-
-    // bench posts, white against the black, at the bar's ends
-    rect(30, 56, 32, 65, 1.0);
-    rect(96, 56, 98, 65, 1.0);
-
-    // the floor: one thin white line, so the feet rest on
-    // something and the room has a ground
-    rect(10, 65, 118, 66, 1.0);
+    dissolve(46, 59); // under the arch
+    dissolve(66, 84); // under the dome
 
     return lum;
   }

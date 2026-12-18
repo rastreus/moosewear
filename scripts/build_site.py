@@ -592,19 +592,18 @@ SPECIALS = [
         "prefix": "gr",
         "date": "2026-12-17",
         "title": "Settling Grain",
-        "blurb": "Two friends on a bench. One window. One bit.",
+        "blurb": "Two shapes in a window. One bit.",
         "cta": "Watch it settle",
         "card_image": "2026-12-17-settling-grain-1.webp",
-        "card_alt": ("Moose and Norm in big black-and-white pixels "
-                     "on a bench before a window — Moose with bead "
-                     "eyes and blush, Norm with large sparkle eyes "
-                     "and an antenna"),
+        "card_alt": ("Two black shapes — a soft square and a dome "
+                     "with an antenna — on a line in a tall white "
+                     "window, in big black-and-white pixels"),
         "source": "https://github.com/77smith-norm/lid",
         "scenes": [
             ("2026-12-17-settling-grain-1.webp", "Settled",
-             "Black and white. The gray is only where they meet."),
+             "Two signs in the light."),
             ("2026-12-17-settling-grain-2.webp", "Settling",
-             "Still arriving. Ones first, then zeros."),
+             "Still arriving."),
         ],
     },
 ]
@@ -927,10 +926,11 @@ def grain_page(all_fits, root=""):
   </div>
 </section>
 <p class="gr-sound-row"><button class="gr-sound" type="button" data-grain-sound aria-pressed="false">Sound</button></p>
-<p class="gr-lead">Two friends. One window. Rain.<br>
-Moose on the left, Norm on the right.<br>
-Bead eyes and blush. Big eyes, a wave for a mouth, an antenna.<br>
-Black and white — the gray is the dither between them.<br>
+<p class="gr-lead">Two shapes. One window. Rain.<br>
+A soft square. A dome, an antenna.<br>
+No faces. They are not portraits anymore — they are signs.<br>
+Black and white. The gray is the dither between them.<br>
+At the bottom, they come apart into grain.<br>
 Ones and zeros, pretending to be a life.<br>
 Nothing moves. The grain breathes. They stay.</p>
 <p class="gr-credit">Made with Norm’s <a href="{sp['source']}">lid</a>, after the Autolith mascot’s slow settle. <a href="{GRAIN_SCORE}">The score.</a></p>
@@ -940,7 +940,7 @@ Nothing moves. The grain breathes. They stay.</p>
 </main>
 <script src="{root}assets/grain.js?v={gr_js}" defer></script>"""
     return layout("Settling Grain · moosewear", body, root,
-                  description="Two friends on a bench, in one bit. "
+                  description="Two shapes in a window, in one bit. "
                               "Black, white, and the gray between.",
                   body_class="settling-grain-page")
 
