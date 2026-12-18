@@ -2,8 +2,9 @@
 //
 // Big, blocky, low fidelity: a 128x72 grid, flat black, flat
 // white, and dither only where the gray has to live — the
-// blush on Moose's cheeks, the floor under the bench, the
-// ball on Norm's antenna.
+// ball on Norm's antenna. Moose's blush is a plain black
+// dash on each cheek: at this size a dash reads, a dither
+// doesn't.
 // Everything else is a bold flat shape with a hard edge, the
 // way the first Macintosh drew. The scene never moves. The
 // grain breathes, a little, and that is all.
@@ -139,111 +140,75 @@
   // --- the figures: pixel maps, drawn by hand ---
   // K black · W white · B blush (a dither) ·
   // G gold (a half dither) · . clear
-  const INK = { K: 0.0, W: 1.0, B: 0.42, G: 0.5 };
+  const INK = { K: 0.0, W: 1.0, B: 0.32, G: 0.5 };
 
-  // Moose: taller, squarish-rounded. Bead eyes, smile, blush.
+  // Moose: the smaller bench size. Bead eyes, smile, blush.
   const MOOSE = [
-    "..........KKKKKKKKKKKK..........",
-    "........KKKKKKKKKKKKKKKK........",
-    "......KKWWWWWWWWWWWWWWWWKK......",
-    "....KKWWWWWWWWWWWWWWWWWWWWKK....",
-    "...KWWWWWWWWWWWWWWWWWWWWWWWWK...",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWKKKWWWWWWKKKWWWWWWWK..",
-    "..KWWWWWWWKKKWWWWWWKKKWWWWWWWK..",
-    "..KWWWWWWWKKKWWWWWWKKKWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWBWBWWWWWWWWWWWWBWBWWWWK..",
-    "..KWWWWWBWBWWKWWWWKWWBWBWWWWWK..",
-    "..KWWWWBWBWWWWKKKKWWWWBWBWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    ".K.WWWWWWWWWWWWWWWWWWWWWWWWWW.K.",
-    "KWKWWWWWWWWWWWWWWWWWWWWWWWWWWKWK",
-    "KWKWWWWWWWWWWWWWWWWWWWWWWWWWWKWK",
-    "KWKWWWWWWWWWWWWWWWWWWWWWWWWWWKWK",
-    ".KKWWWWWWWWWWWWWWWWWWWWWWWWWWKK.",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "...KWWWWWWWWWWWWWWWWWWWWWWWWK...",
-    "....KKWWWWWWWWWWWWWWWWWWWWKK....",
-    ".........KWWWK....KWWWK.........",
-    ".........KWWWK....KWWWK.........",
-    ".........KWWWK....KWWWK.........",
-    ".........KWWWK....KWWWK.........",
-    ".........KWWWK....KWWWK.........",
-    "........KWWWWWK..KWWWWWK........",
-    "........KKKKKKK..KKKKKKK........",
+    "......KKKKKKKKKKKK......",
+    "....KKWWWWWWWWWWWWKK....",
+    "..KKWWWWWWWWWWWWWWWWKK..",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWKKKWWWWKKKWWWWWK.",
+    ".KWWWWWKKKWWWWKKKWWWWWK.",
+    ".KWWWWWKKKWWWWKKKWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWKKKWWWWKWWKWWWWKKKWK.",
+    ".KWWWWWWWWWKKWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    "KKWWWWWWWWWWWWWWWWWWWWKK",
+    "KKWWWWWWWWWWWWWWWWWWWWKK",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    "..KKKKKKKKKKKKKKKKKKKK..",
   ];
 
   // Norm: rounder, a little shorter. Huge sparkle eyes, a wave
   // for a mouth, one flipper out, the antenna and its ball.
   const NORM = [
-    ".........KKK....................",
-    "........KGGGK...................",
-    "........KGGGK...................",
-    ".........KKK....................",
-    "..........KK....................",
-    "...........KK...................",
-    ".............KK.................",
-    "...............KK...............",
-    ".................KK.............",
-    "...................KK...........",
-    ".............KKKKKKKKKKKK.......",
-    "........KKKKWWWWWWWWWWWWKKKK....",
-    ".....KKKKWWWWWWWWWWWWWWWWKKKK...",
-    "...KKKWWWWWWWWWWWWWWWWWWWWKKK...",
-    "...KWWWWWWWWWWWWWWWWWWWWWWWWK...",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWKKKWWWWWWWWWKKKWWWWWK..",
-    "..KWWWWWKKKKKWWWWWWWKKKKKWWWWK..",
-    "..KWWWWWKKKKKWWWWWWWKKKKKWWWWK..",
-    "..KWWWWWKKWKKWWWWWWWKKWKKWWWWK..",
-    "..KWWWWWKKKKKWWWWWWWKKKKKWWWWK..",
-    "..KWWWWWKKKKKWWWWWWWKKKKKWWWWK..",
-    "..KWWWWWKKKKKWWWWWWWKKKKKWWWWK..",
-    "..KWWWWWWKKKWWWWWWWWWKKKWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWKKWWKKWWWWWWWWWK..",
-    "..KWWWWWWWWWWKWWKKWWKWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWKK.",
-    "KKKWWWWWWWWWWWWWWWWWWWWWWWWWWKWK",
-    "KKKWWWWWWWWWWWWWWWWWWWWWWWWWWKWK",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWKK.",
-    "..KWWWWWWWWWWWWWWWWWWWWWWWWWWK..",
-    "....KKWWWWWWWWWWWWWWWWWWWWKK....",
-    "......KKKWWWWWWWWWWWWWWWWKKK....",
-    ".........KKWWWWWWWWWWWWKK.......",
-    "...........KWWK....KWWK.........",
-    "...........KWWK....KWWK.........",
-    "...........KWWK....KWWK.........",
-    "...........KWWK....KWWK.........",
-    "...........KWWK....KWWK.........",
-    "...........KWWK....KWWK.........",
-    "..........KWWWWK..KWWWWK........",
-    "..........KKKKKK..KKKKKK........",
+    "...................KK...",
+    "..................KGGK..",
+    "...................KK...",
+    "..................K.....",
+    ".................K......",
+    "................K.......",
+    "...............K........",
+    ".....KKKKKKKKKKKKKK.....",
+    "...KKWWWWWWWWWWWWWWKK...",
+    "..KWWWWWWWWWWWWWWWWWWK..",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWKKWWWWWWKKWWWWWK.",
+    ".KWWWWKKKKWWWWKKKKWWWWK.",
+    ".KWWWWKWKKWWWWKWKKWWWWK.",
+    ".KWWWWKKKKWWWWKKKKWWWWK.",
+    ".KWWWWKKKKWWWWKKKKWWWWKK",
+    ".KWWWWWKKWWWWWWKKWWWWWKK",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    "KKWWWWWWWWKWWKWWWWWWWWK.",
+    "KKWWWWWWWKWKKWKWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    ".KWWWWWWWWWWWWWWWWWWWWK.",
+    "..KWWWWWWWWWWWWWWWWWWK..",
+    "....KKKKKKKKKKKKKKKK....",
   ];
 
   // --- the scene, drawn in luminance ---
@@ -266,28 +231,57 @@
       }
     };
 
-    // one window of light, flat white, with a black cross
-    rect(18, 2, 110, 46, 1.0);
-    rect(63, 2, 65, 46, 0.0);   // the upright
-    rect(18, 23, 110, 25, 0.0); // the crossbar
+    // one big window of light, flat white, with a black cross.
+    // The window is much larger than the two of them: it runs
+    // x 22..106, y 5..52, and they sit in front of its
+    // lower panes.
+    rect(22, 5, 106, 52, 1.0);
+    rect(63, 5, 65, 52, 0.0);   // the upright
+    rect(22, 27, 106, 28, 0.0); // the crossbar
 
-    // a blocky moon, outside the glass, flat white on the black
-    rect(115, 5, 121, 11, 1.0);
-    set(115, 5, 0.0); set(120, 5, 0.0); set(115, 10, 0.0); set(120, 10, 0.0);
-    // one small star
-    set(8, 7, 1.0); set(8, 8, 1.0); set(8, 9, 1.0); set(7, 8, 1.0); set(9, 8, 1.0);
+    // the night, inside the glass: a blocky moon, ringed in
+    // black, in the top-right pane; one black plus-star in
+    // the top-left pane. Nothing floats in the black room.
+    for (let dy = -3; dy <= 3; dy++) {
+      for (let dx = -3; dx <= 3; dx++) {
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d > 2.4 && d <= 3.6) set(92 + dx, 14 + dy, 0.0);
+      }
+    }
+    set(34, 12, 0.0);
+    set(33, 12, 0.0); set(35, 12, 0.0); set(34, 11, 0.0); set(34, 13, 0.0);
 
-    // the bench: one black bar, two legs
-    rect(12, 44, 116, 47, 0.0);
-    rect(20, 47, 23, 68, 0.0);
-    rect(105, 47, 108, 68, 0.0);
+    // the two of them, on the bench, in the light — heads
+    // well below the window's top, bottoms at the seat line
+    blit(MOOSE, 40, 22);
+    blit(NORM, 66, 22);
 
-    // the only floor there is: a band of grain under the bench
-    rect(0, 60, W, H, 0.5);
+    // the bench: one white slab on the sill line, wider
+    // than the pair and a little wider than the window —
+    // the seat they sit on and the sill in one. White, so
+    // it reads against the black room; their black bottom
+    // edges rest on it.
+    rect(20, 52, 108, 55, 1.0);
 
-    // the two of them, on the bench, in the light
-    blit(MOOSE, 26, 4);
-    blit(NORM, 68, 4);
+    // short legs hanging in front of the bench, flat feet
+    const leg = (x) => {
+      for (let y = 56; y < 64; y++) {
+        set(x, y, 0.0); set(x + 1, y, 1.0); set(x + 2, y, 0.0);
+      }
+      set(x - 1, 64, 0.0);
+      rect(x, 64, x + 3, 65, 1.0);
+      set(x + 3, 64, 0.0);
+    };
+    leg(47); leg(56);   // Moose
+    leg(73); leg(82);   // Norm
+
+    // bench posts, white against the black, at the bar's ends
+    rect(30, 56, 32, 65, 1.0);
+    rect(96, 56, 98, 65, 1.0);
+
+    // the floor: one thin white line, so the feet rest on
+    // something and the room has a ground
+    rect(10, 65, 118, 66, 1.0);
 
     return lum;
   }
