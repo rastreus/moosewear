@@ -54,11 +54,27 @@ def test_disjoint_outfits_never_repeat(words_a, words_b, hl):
     a, b = tokens(outfit_text(words_a)), tokens(outfit_text(words_b))
     if a & b:
         return  # not disjoint; the rule does not apply
+    if outfit_text(words_a) == outfit_text(words_b):
+        # Identical text is the same outfit, not a disjoint one —
+        # even when every word is a stopword and both token sets
+        # are empty (the shrunk counterexample: {'with'} vs {'with'}).
+        # Exact re-wear is a repeat by design; see the named case below.
+        return
     high, low = hl
     entry = {"date": "2026-01-01", "condition": "sunny",
              "high_f": high, "low_f": low, "outfit": outfit_text(words_a)}
     found = conflicts([entry], "sunny", high, low, outfit_text(words_b))
     assert not any(line.startswith("OUTFIT REPEAT") for line in found)
+
+
+def test_exact_stopword_only_outfit_still_repeats():
+    # Named regression for the disjoint-property counterexample:
+    # 'with' tokenizes to the empty set, so a token-only check would
+    # let this exact re-wear through. It must still conflict.
+    entry = {"date": "2026-01-01", "condition": "sunny",
+             "high_f": 0, "low_f": 0, "outfit": "with"}
+    found = conflicts([entry], "sunny", 0, 0, "with")
+    assert any(line.startswith("OUTFIT REPEAT") for line in found)
 
 
 @given(word_set, temps, st.sampled_from(["sunny", "rain", "snow", "cloudy"]))
