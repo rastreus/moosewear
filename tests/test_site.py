@@ -628,6 +628,50 @@ def test_no_stations_page_without_its_images(built):
     assert "between-stations.html" not in day
 
 
+# ---------- The Settling Grain special page ----------
+
+@pytest.fixture()
+def built_with_grain(tmp_path):
+    db = tmp_path / "wardrobe.db"
+    images = tmp_path / "images"
+    images.mkdir()
+    with store.connect(db) as conn:
+        store.add_outfit(conn, entry(site.GRAIN_DATE, "Partly sunny"))
+    for name in site.GRAIN_FILES:
+        (images / name).write_bytes(b"RIFF")
+    (images / f"{site.GRAIN_DATE}.webp").write_bytes(b"RIFF")
+    out = tmp_path / "_site"
+    site.build(db, out, images=images)
+    return out
+
+
+def test_grain_page_carries_every_still_and_the_score(built_with_grain):
+    page = (built_with_grain / "settling-grain.html").read_text(
+        encoding="utf-8")
+    for name in site.GRAIN_FILES:
+        assert name in page
+    for _, title, _ in site.GRAIN_SCENES:
+        assert title in page
+    assert site.GRAIN_SOURCE in page
+    assert "grain.js" in page
+    assert "data-grain-canvas" in page
+    assert "gr-blend" in page
+
+
+def test_grain_is_linked_from_its_day_and_from_today(built_with_grain):
+    day = (built_with_grain / "day" / f"{site.GRAIN_DATE}.html").read_text(
+        encoding="utf-8")
+    assert "../settling-grain.html" in day
+    index = (built_with_grain / "index.html").read_text(encoding="utf-8")
+    assert 'href="settling-grain.html"' in index
+
+
+def test_no_grain_page_without_its_images(built):
+    assert not (built / "settling-grain.html").exists()
+    day = (built / "day" / "2026-10-02.html").read_text(encoding="utf-8")
+    assert "settling-grain.html" not in day
+
+
 # ---------- Specials: the registry and the shelf ----------
 
 def test_registry_entries_carry_their_scenes_and_card():
@@ -643,16 +687,15 @@ def built_with_both_specials(tmp_path):
     db = tmp_path / "wardrobe.db"
     images = tmp_path / "images"
     images.mkdir()
+    special_dates = sorted({sp["date"] for sp in site.SPECIALS})
     with store.connect(db) as conn:
-        store.add_outfit(conn, entry("2026-12-01", "Partly sunny"))
-        store.add_outfit(conn, entry(site.UNMAKING_DATE, "Partly sunny"))
-        store.add_outfit(conn, entry(site.STATIONS_DATE, "Partly sunny"))
+        for d in special_dates:
+            store.add_outfit(conn, entry(d, "Partly sunny"))
     for sp in site.SPECIALS:
         for name in sp["files"]:
             (images / name).write_bytes(b"RIFF")
-    (images / "2026-12-01.webp").write_bytes(b"RIFF")
-    (images / f"{site.UNMAKING_DATE}.webp").write_bytes(b"RIFF")
-    (images / f"{site.STATIONS_DATE}.webp").write_bytes(b"RIFF")
+    for d in special_dates:
+        (images / f"{d}.webp").write_bytes(b"RIFF")
     out = tmp_path / "_site"
     site.build(db, out, images=images)
     return out

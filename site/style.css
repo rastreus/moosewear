@@ -1552,6 +1552,163 @@ img { max-width: 100%; display: block; }
   text-align: center;
 }
 
+/* ---------- Settling Grain: a one-off special page ----------
+   A dusk piece: slate going to plum, quiet and low. Tokens
+   scoped to the page, the banner, and the shelf card, in OKLCH,
+   light and dark. The canvas is 1-bit black and white; its dusk
+   comes from the .gr-blend gradient over the stage, laid on
+   with mix-blend-mode: color — the lid way. */
+.settling-grain-page, .gr-banner, .sp--gr {
+  --gr-a: oklch(0.83 0.04 256);
+  --gr-b: oklch(0.74 0.06 322);
+  --gr-deep: oklch(0.30 0.05 282);
+  --gr-glow: oklch(0.86 0.05 62);
+  --gr-night: oklch(0.20 0.04 272);
+}
+@media (prefers-color-scheme: dark) {
+  .settling-grain-page, .gr-banner, .sp--gr {
+    --gr-a: oklch(0.40 0.05 256);
+    --gr-b: oklch(0.34 0.06 322);
+    --gr-deep: oklch(0.90 0.03 282);
+    --gr-glow: oklch(0.55 0.06 62);
+    --gr-night: oklch(0.15 0.04 272);
+  }
+}
+
+/* the banner that links in from the day page and Home */
+.gr-banner {
+  margin: 34px 0 6px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: 28px;
+  background: linear-gradient(135deg, var(--gr-a), var(--gr-b) 68%, var(--gr-glow));
+  box-shadow: 0 0 0 1px oklch(0 0 0 / 0.06), 0 18px 40px -18px oklch(0 0 0 / 0.35);
+  color: var(--gr-deep);
+}
+.gr-banner-media img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1);
+}
+.gr-banner-body p { margin: 8px 0 0; max-width: 60ch; text-wrap: pretty; }
+.gr-banner-link { font-weight: 800; }
+@media (hover: hover) and (pointer: fine) {
+  .gr-banner-link:hover { text-decoration-thickness: 2px; }
+}
+@media (max-width: 640px) {
+  .gr-banner { grid-template-columns: 1fr; }
+}
+
+/* the page itself */
+.settling-grain-page body, body.settling-grain-page {
+  background:
+    radial-gradient(1100px 480px at 12% -6%, var(--gr-a), transparent 62%),
+    radial-gradient(1000px 520px at 92% 4%, var(--gr-b), transparent 60%),
+    var(--paper);
+}
+.gr-head { padding: 10px 0 8px; }
+.gr-title {
+  margin: 6px 0 0;
+  font: 600 clamp(40px, 9vw, 72px)/1.05 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.gr-hero {
+  margin-top: 14px;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--gr-night);
+  box-shadow: 0 0 0 1px oklch(0 0 0 / 0.06), 0 24px 48px -22px oklch(0.2 0.05 280 / 0.55);
+}
+.gr-stage { position: relative; }
+.gr-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 220 / 124;
+  image-rendering: pixelated;
+}
+.gr-blend {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(168deg,
+    oklch(0.62 0.07 252) 0%, oklch(0.52 0.07 282) 46%,
+    oklch(0.42 0.08 326) 78%, oklch(0.36 0.07 340) 100%);
+  mix-blend-mode: color;
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  .gr-canvas { aspect-ratio: 4 / 3; object-fit: cover; }
+}
+.gr-lead { margin: 22px 0 0; font-size: var(--t-lead); line-height: 1.45; max-width: 65ch; text-wrap: pretty; }
+.gr-source {
+  display: inline-flex;
+  margin-top: 18px;
+  margin-right: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--gr-deep);
+  color: var(--paper);
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 150ms ease-out;
+}
+@media (prefers-color-scheme: dark) {
+  .gr-source { color: var(--gr-night); }
+}
+.gr-source:active { transform: scale(0.97); }
+.gr-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+.gr-nav a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: var(--t-small);
+  font-weight: 700;
+  text-decoration: none;
+}
+.gr-scene { margin: 38px 0 0; scroll-margin-top: 18px; }
+.gr-fig { margin: 0; }
+.gr-fig img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1), 0 22px 44px -20px oklch(0 0 0 / 0.4);
+}
+.gr-fig figcaption { margin-top: 12px; }
+.gr-scene-title { margin: 0; font: 600 var(--t-title)/1.2 var(--display); }
+.gr-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--gr-b);
+  color: var(--gr-deep);
+  font: 800 var(--t-small)/1 var(--body);
+  vertical-align: 3px;
+}
+.gr-scene-note { margin: 6px 0 0; color: var(--ink-soft); max-width: 65ch; text-wrap: pretty; }
+.gr-end {
+  margin: 44px 0 10px;
+  font: italic 500 var(--t-lead)/1.4 var(--display);
+  text-align: center;
+}
+
 /* ---------- Specials: the shelf of little worlds ---------- */
 
 /* Every special keeps its own accent world; the shelf just gives
@@ -1594,6 +1751,11 @@ img { max-width: 100%; display: block; }
   background: linear-gradient(135deg, var(--st-a), var(--st-b) 68%, var(--st-glow));
   box-shadow: 0 0 0 1px oklch(0 0 0 / 0.06), 0 18px 40px -18px oklch(0 0 0 / 0.35);
   color: var(--st-deep);
+}
+.sp--gr {
+  background: linear-gradient(135deg, var(--gr-a), var(--gr-b) 68%, var(--gr-glow));
+  box-shadow: 0 0 0 1px oklch(0 0 0 / 0.06), 0 18px 40px -18px oklch(0 0 0 / 0.35);
+  color: var(--gr-deep);
 }
 .sp-card-media { display: block; border-radius: 12px; }
 .sp-card-media img {

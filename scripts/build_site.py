@@ -586,6 +586,31 @@ SPECIALS = [
              "trails fading under the next one's light."),
         ],
     },
+    {
+        "slug": "settling-grain",
+        "page": "settling-grain.html",
+        "prefix": "gr",
+        "date": "2026-12-17",
+        "title": "Settling Grain",
+        "blurb": ("A lo-fi dithered pixel scene in 1-bit black and "
+                  "white: two figures on a bench before a window at "
+                  "dusk, built cell by cell, then only shimmering."),
+        "cta": "Watch it settle",
+        "card_image": "2026-12-17-settling-grain-1.webp",
+        "card_alt": ("Two small dithered silhouettes seen from behind, "
+                     "seated on a bench before a large window at dusk"),
+        "source": "https://github.com/77smith-norm/lid",
+        "scenes": [
+            ("2026-12-17-settling-grain-1.webp", "Settled",
+             "The scene at full density: the window, the rooftops "
+             "outside, the bench, and the two of them, from behind. "
+             "Nothing here moves but the grain."),
+            ("2026-12-17-settling-grain-2.webp", "Settling",
+             "Partway through the build — the figures arriving "
+             "first as a hatch of dark cells, the room still "
+             "mostly paper."),
+        ],
+    },
 ]
 
 for _sp in SPECIALS:
@@ -613,6 +638,12 @@ STATIONS_DATE = SPECIALS_BY_SLUG["between-stations"]["date"]
 STATIONS_SOURCE = SPECIALS_BY_SLUG["between-stations"]["source"]
 STATIONS_SCENES = SPECIALS_BY_SLUG["between-stations"]["scenes"]
 STATIONS_FILES = SPECIALS_BY_SLUG["between-stations"]["files"]
+GRAIN_DATE = SPECIALS_BY_SLUG["settling-grain"]["date"]
+GRAIN_SOURCE = SPECIALS_BY_SLUG["settling-grain"]["source"]
+GRAIN_SCENES = SPECIALS_BY_SLUG["settling-grain"]["scenes"]
+GRAIN_FILES = SPECIALS_BY_SLUG["settling-grain"]["files"]
+GRAIN_SCORE = ("https://github.com/rastreus/moosewear/blob/main"
+               "/site/grain.js")
 
 
 def special_live(sp, images):
@@ -867,6 +898,67 @@ mid-run — the piece itself never sits that still.</p>
                               "and words that nearly read. It never "
                               "repeats.",
                   body_class="between-stations-page")
+
+
+def grain_page(all_fits, root=""):
+    sp = SPECIALS_BY_SLUG["settling-grain"]
+    scenes = "".join(f"""<section class="gr-scene" id="scene-{i}">
+  <figure class="gr-fig">
+    <img src="{root}images/{file}" width="1600" height="900"
+         alt="{esc(title)} — a still caught from Settling Grain"
+         {"fetchpriority=\"high\"" if i == 1 else "loading=\"lazy\""} decoding="async">
+    <figcaption>
+      <p class="gr-scene-title"><span class="gr-num">{i}</span> {esc(title)}</p>
+      <p class="gr-scene-note">{esc(note)}</p>
+    </figcaption>
+  </figure>
+</section>""" for i, (file, title, note) in enumerate(sp["scenes"], 1))
+    nav = "".join(
+        f'<a href="#scene-{i}">{esc(title)}</a>'
+        for i, (_, title, _) in enumerate(sp["scenes"], 1))
+    gr_js = _version(ASSETS / "grain.js")
+    body = f"""{masthead(all_fits, root)}
+{tabs(root, "specials")}
+<main class="gr">
+<header class="gr-head">
+  <p class="eyebrow">A special page · <a href="{root}day/{sp['date']}.html">December 17, 2026</a></p>
+  <h1 class="gr-title">Settling Grain</h1>
+</header>
+<section class="gr-hero" data-gr-hero>
+  <div class="gr-stage">
+    <canvas class="gr-canvas" data-grain-canvas aria-hidden="true"></canvas>
+    <div class="gr-blend" aria-hidden="true"></div>
+  </div>
+</section>
+<p class="gr-lead">A slice of life, in one bit. Two figures seen
+from behind, seated side by side on a bench before a large
+window at dusk — Moose on the left, Norm on the right — and
+neither of them the subject: the room is, and the light going
+out of it. The canvas is pure black and white; the dusk colour
+is a gradient laid over it, the way Norm’s
+<a href="{sp['source']}">lid</a> colours its dithers. The piece
+is made with lid’s algorithms — Bayer ordered dithering, and
+lid’s shuffled-Bayer traversal, the online-k-means lineage,
+turned here into the order in which cells settle. Like the
+mascot on the Autolith homepage, it starts almost invisible
+and builds to full density over about fourteen seconds; then
+it only shimmers, slowly — a cell flips here and there, an
+edge steps by a pixel. The scene itself never moves, and
+there is nothing to click. The stills below were caught from
+it while it was running.</p>
+<p><a class="gr-source" href="{sp['source']}">lid — Norm’s lo-fi image dithering, the source</a>
+<a class="gr-source" href="{GRAIN_SCORE}">The score — grain.js, the code that runs it</a></p>
+<nav class="gr-nav" aria-label="Stills">{nav}</nav>
+{scenes}
+<p class="gr-end">The light goes. They stay a while.</p>
+</main>
+<script src="{root}assets/grain.js?v={gr_js}" defer></script>"""
+    return layout("Settling Grain · moosewear", body, root,
+                  description="A lo-fi dithered pixel scene: two "
+                              "figures on a bench before a window "
+                              "at dusk, built cell by cell in 1-bit "
+                              "black and white, then only shimmering.",
+                  body_class="settling-grain-page")
 
 
 # ---------- pages ----------
@@ -1329,7 +1421,8 @@ def build(db, out, images=IMAGES, art_dir=ART):
     special_pages = {"everhalls": everhalls_page,
                      "aqua-splash": aqua_page,
                      "unmaking": unmaking_page,
-                     "between-stations": stations_page}
+                     "between-stations": stations_page,
+                     "settling-grain": grain_page}
     for sp in SPECIALS:
         if any(sp in (f.get("specials") or []) for f in fits):
             (out / sp["page"]).write_text(
