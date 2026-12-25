@@ -606,6 +606,51 @@ SPECIALS = [
              "Still arriving."),
         ],
     },
+    {
+        "slug": "bells-in-the-meadow",
+        "page": "bells-in-the-meadow.html",
+        "prefix": "bm",
+        "date": "2026-12-25",
+        "title": "The Bells in the Meadow",
+        "blurb": ("A Christmas special. This morning's hero found "
+                  "the meadow where the wall stood; for Christmas "
+                  "the meadow gets a tree — bells, a table, and "
+                  "one star. Moose is in every scene, small."),
+        "cta": "Walk into the meadow",
+        "card_image": "2026-12-25-bells-in-the-meadow-1.webp",
+        "card_alt": ("A tall fir tree hung with gold bells and "
+                     "paper stars in a wet meadow, Moose tiny "
+                     "beside it hanging a bell"),
+        "source": "https://rastreus.github.io/moosewear/day/2026-12-25.html",
+        "outfit": (
+            "A deep holly-green hooded waterproof quilted parka "
+            "with brass Christmas bell buttons over a "
+            "scarlet-and-cream fair-isle merino sweater with tiny "
+            "gold stars and a warm ivory waffle-knit thermal, deep "
+            "burgundy fleece-lined wide-wale corduroy trousers, "
+            "glossy gold rubber rain boots with cream wool socks "
+            "patterned with tiny Christmas trees, a "
+            "cranberry-and-gold plaid cashmere scarf with tiny "
+            "embroidered holly leaves, forest-green knit gloves, "
+            "and a small chestnut canvas satchel with a brass "
+            "star charm."),
+        "scenes": [
+            ("2026-12-25-bells-in-the-meadow-1.webp", "The Raising",
+             "Morning. The tree goes up where the wall stood — "
+             "bells and paper stars in its branches, a ladder in "
+             "the wet grass, a basket of bells still to hang. "
+             "Moose hangs the last one he can reach."),
+            ("2026-12-25-bells-in-the-meadow-2.webp", "The Table",
+             "Noon, and the sky is clearing. A long table under "
+             "the tree, candles in glass jars, the dishes still "
+             "steaming. The chairs are waiting for whoever "
+             "comes."),
+            ("2026-12-25-bells-in-the-meadow-3.webp", "The Star",
+             "Dusk. One star over the tree, every lantern lit, "
+             "and the meadow holding its lights twice — once in "
+             "the branches, once in the water."),
+        ],
+    },
 ]
 
 for _sp in SPECIALS:
@@ -943,6 +988,56 @@ Nothing moves. The grain breathes. They stay.</p>
                   description="Two shapes in a window, in one bit. "
                               "Black, white, and the gray between.",
                   body_class="settling-grain-page")
+
+
+def bells_page(all_fits, root=""):
+    sp = SPECIALS_BY_SLUG["bells-in-the-meadow"]
+    scenes = "".join(f"""<section class="bm-scene" id="scene-{i}">
+  <figure class="bm-fig">
+    <img src="{root}images/{file}" width="1600" height="900"
+         alt="{esc(title)} — a wide Christmas meadow landscape, Moose tiny inside it"
+         {"fetchpriority=\"high\"" if i == 1 else "loading=\"lazy\""} decoding="async">
+    <figcaption>
+      <p class="bm-scene-title"><span class="bm-num">{i}</span> {esc(title)}</p>
+      <p class="bm-scene-note">{esc(note)}</p>
+    </figcaption>
+  </figure>
+</section>""" for i, (file, title, note) in enumerate(sp["scenes"], 1))
+    nav = "".join(
+        f'<a href="#scene-{i}">{esc(title)}</a>'
+        for i, (_, title, _) in enumerate(sp["scenes"], 1))
+    body = f"""{masthead(all_fits, root)}
+{tabs(root, "specials")}
+<main class="bm">
+<header class="bm-head">
+  <p class="eyebrow">A special page · <a href="{root}day/{sp['date']}.html">December 25, 2026</a></p>
+  <h1 class="bm-title">The Bells in the Meadow</h1>
+  <p class="bm-lead">This morning's hero stood in this meadow — a
+  line of wet stones where a garden wall once stood, and nothing
+  else. It seemed a shame to leave it empty on Christmas. So: a
+  tree, raised in the morning; a table by noon; and by dusk, a
+  star. Moose is in every scene, about a sixth of the frame, off
+  to one side. The meadow is the subject.</p>
+  <nav class="bm-nav" aria-label="Scenes">{nav}</nav>
+</header>
+<section class="bm-outfit" aria-labelledby="bm-outfit-title">
+  <img src="{root}images/2026-12-25-bells-in-the-meadow-outfit.webp" width="900" height="900"
+       alt="Moose wearing the Christmas outfit" loading="lazy" decoding="async">
+  <div>
+    <h2 class="section-title" id="bm-outfit-title">The outfit</h2>
+    <p>{esc(sp['outfit'])}</p>
+    <p>Today's fit, worn in every scene below.</p>
+  </div>
+</section>
+{scenes}
+<p class="bm-end">The wall is gone. The meadow is not empty.</p>
+</main>"""
+    return layout("The Bells in the Meadow · moosewear", body, root,
+                  description="A Christmas special: a tree raised "
+                              "in the meadow where the wall stood — "
+                              "bells, a table, and one star, with "
+                              "Moose small inside every scene.",
+                  body_class="bells-page")
 
 
 # ---------- pages ----------
@@ -1406,7 +1501,8 @@ def build(db, out, images=IMAGES, art_dir=ART):
                      "aqua-splash": aqua_page,
                      "unmaking": unmaking_page,
                      "between-stations": stations_page,
-                     "settling-grain": grain_page}
+                     "settling-grain": grain_page,
+                     "bells-in-the-meadow": bells_page}
     for sp in SPECIALS:
         if any(sp in (f.get("specials") or []) for f in fits):
             (out / sp["page"]).write_text(

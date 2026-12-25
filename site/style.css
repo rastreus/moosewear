@@ -994,6 +994,137 @@ img { max-width: 100%; display: block; }
   }
 }
 
+/* ---------- The Bells in the Meadow: a one-off special page ----------
+   A wet Oregon meadow at Christmas: holly green, cranberry,
+   and lantern gold. Tokens are scoped to the page and the
+   banner, in OKLCH, light and dark. */
+.bells-page, .bm-banner, .sp--bm {
+  --bm-green: oklch(0.62 0.09 155);
+  --bm-berry: oklch(0.55 0.13 18);
+  --bm-gold: oklch(0.85 0.09 88);
+  --bm-deep: oklch(0.3 0.05 155);
+}
+@media (prefers-color-scheme: dark) {
+  .bells-page, .bm-banner, .sp--bm {
+    --bm-green: oklch(0.45 0.08 155);
+    --bm-berry: oklch(0.45 0.11 18);
+    --bm-gold: oklch(0.55 0.08 88);
+    --bm-deep: oklch(0.9 0.03 155);
+  }
+}
+
+/* the banner that links in from the day page and Home */
+.bm-banner {
+  margin: 34px 0 6px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: 28px;
+  background: linear-gradient(135deg, var(--bm-green), var(--bm-gold));
+  box-shadow: 0 0 0 1px oklch(0 0 0 / 0.06), 0 18px 40px -18px oklch(0 0 0 / 0.35);
+  color: var(--bm-deep);
+}
+.bm-banner-media img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1);
+}
+.bm-banner-body p { margin: 8px 0 0; max-width: 60ch; text-wrap: pretty; }
+.bm-banner-link { font-weight: 800; }
+@media (hover: hover) and (pointer: fine) {
+  .bm-banner-link:hover { text-decoration-thickness: 2px; }
+}
+@media (max-width: 640px) {
+  .bm-banner { grid-template-columns: 1fr; }
+}
+
+/* the page itself */
+.bells-page body, body.bells-page {
+  background:
+    radial-gradient(1100px 480px at 12% -6%, var(--bm-green), transparent 62%),
+    radial-gradient(1000px 520px at 92% 4%, var(--bm-gold), transparent 60%),
+    var(--paper);
+}
+.bm-head { padding: 10px 0 8px; }
+.bm-title {
+  margin: 6px 0 0;
+  font: 600 clamp(40px, 9vw, 72px)/1.05 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.bm-lead { margin: 16px 0 0; font-size: var(--t-lead); line-height: 1.45; max-width: 65ch; text-wrap: pretty; }
+.bm-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+.bm-nav a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: var(--t-small);
+  font-weight: 700;
+  text-decoration: none;
+}
+.bm-outfit {
+  margin: 30px 0 10px;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  align-items: center;
+}
+.bm-outfit img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1);
+}
+.bm-outfit p { margin: 8px 0 0; max-width: 60ch; text-wrap: pretty; }
+@media (max-width: 640px) {
+  .bm-outfit { grid-template-columns: 1fr; }
+  .bm-outfit img { max-width: 260px; }
+}
+.bm-scene { margin: 38px 0 0; scroll-margin-top: 18px; }
+.bm-fig { margin: 0; }
+.bm-fig img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.1), 0 22px 44px -20px oklch(0 0 0 / 0.4);
+}
+.bm-fig figcaption { margin-top: 12px; }
+.bm-scene-title { margin: 0; font: 600 var(--t-title)/1.2 var(--display); }
+.bm-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bm-berry);
+  color: var(--paper);
+  font: 800 var(--t-small)/1 var(--body);
+  vertical-align: 3px;
+}
+.bm-scene-note { margin: 6px 0 0; color: var(--ink-soft); max-width: 65ch; text-wrap: pretty; }
+.bm-end {
+  margin: 44px 0 10px;
+  font: italic 500 var(--t-lead)/1.4 var(--display);
+  text-align: center;
+}
+
 /* ---------- Unmaking: a one-off special page ----------
    Blue tile, white patient, red for everything that acts.
    Tokens scoped to the page and the banner, OKLCH, both themes. */
